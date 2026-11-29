@@ -17,7 +17,7 @@ const SPECIALTY_OPTIONS = [
   "Matematika",
   "IPAS",
   "IPA Terpadu",
-  "IPS & Soshum",
+  "IPS",
   "Persiapan SNBT",
   "Biologi",
   "Fisika",

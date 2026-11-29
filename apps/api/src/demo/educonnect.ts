@@ -36,7 +36,7 @@ const DEMO_MENTORS: DemoMentorSeed[] = [
     major: "S1 Ekonomi Pembangunan",
     isUndipPartner: true,
     deliveryMode: "HYBRID",
-    specialties: ["Ekonomi SMA", "Persiapan SNBT", "Olimpiade Ekonomi", "IPS & Soshum"],
+    specialties: ["Ekonomi SMA", "Persiapan SNBT", "Olimpiade Ekonomi", "IPS"],
     interests: ["ekonomi", "persiapan-snbt", "olimpiade", "matematika", "beasiswa"],
     educationLevels: ["SMA"],
     sessionMinutes: 60,

@@ -239,7 +239,7 @@ const PREV_COLLEGE_SLUGS = [
 ] as const;
 
 const LEGACY_BUNDLE_SLUGS = [
-  ["data-career-starter", "paket-sains-statistika-dan-penalaran-kuantitatif"],
+  ["data-career-starter", "paket-sains-statistika-dan-penalaran-kuantitatif", "paket-persiapan-snbt-dan-saintek-sma"],
   ["production-ready-engineer", "paket-ekonomi-perencanaan-bisnis-dan-riset-ilmiah"],
 ] as const;
 
@@ -291,7 +291,8 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
   for (const [ci, c] of COURSES.entries()) {
     const legacySlug = LEGACY_COURSE_SLUGS[ci];
     const prevCollegeSlug = PREV_COLLEGE_SLUGS[ci];
-    const candidates = [c.slug, ...(legacySlug ? [legacySlug] : []), ...(prevCollegeSlug ? [prevCollegeSlug] : [])];
+    const renamedSlugs = c.slug === "ekonomi-geografi-dan-sosiologi-ips-sma" ? ["ekonomi-geografi-dan-sosiologi-soshum-sma"] : [];
+    const candidates = [c.slug, ...(legacySlug ? [legacySlug] : []), ...(prevCollegeSlug ? [prevCollegeSlug] : []), ...renamedSlugs];
     const row = await db
       .selectFrom("courses")
       .select(["id", "slug"])

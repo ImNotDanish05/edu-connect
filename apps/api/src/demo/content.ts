@@ -47,7 +47,7 @@ export interface DemoCourse {
 export const CATEGORIES = [
   { slug: "sd-dasar-dan-ipas", name: "SD: Matematika, Literasi & IPAS", description: "Fondasi berhitung, membaca nyaring, Bahasa Inggris dasar, dan IPAS Kurikulum Merdeka untuk siswa SD." },
   { slug: "smp-sains-dan-ips", name: "SMP: Matematika, IPA & IPS Terpadu", description: "Aljabar, geometri, Fisika-Biologi terpadu, dan wawasan geografi-sejarah-ekonomi siswa SMP." },
-  { slug: "sma-saintek-dan-soshum", name: "SMA: Pendalaman Saintek & Soshum", description: "Konsep inti Fisika, Kimia, Biologi, Ekonomi, Geografi, dan Sosiologi SMA Kurikulum Merdeka." },
+  { slug: "sma-ipa-dan-ips", name: "SMA: Pendalaman IPA & IPS", description: "Konsep inti mata pelajaran pilihan IPA (Fisika, Kimia, Biologi) dan IPS (Ekonomi, Geografi, Sosiologi) SMA Kurikulum Merdeka." },
   { slug: "persiapan-snbt-dan-olimpiade", name: "SMA/SMK: UTBK-SNBT & Olimpiade", description: "Penalaran matematika, literasi bahasa, dan pembinaan Olimpiade Sains Nasional (OSN) pelajar." },
   { slug: "kejuruan-smk-dan-keterampilan", name: "SMK & Keterampilan Pelajar", description: "Komunikasi profesional, presentasi karya, dan kesiapan praktik kerja lapangan untuk siswa SMK & SMA." },
 ] as const;
@@ -60,7 +60,7 @@ export const INSTRUCTORS = [
   },
   {
     name: "Alya Maharani",
-    headline: "Tutor Sains & Matematika · Pembina Olimpiade IPA, Fisika & Kimia Pelajar",
+    headline: "Tutor IPA & Matematika · Pembina Olimpiade IPA, Fisika & Kimia Pelajar",
     bio: "Alya berfokus pada pengajaran IPAS SD, IPA Terpadu SMP, serta Fisika dan Kimia kontekstual SMA tanpa bergantung pada hafalan rumus.",
   },
   {
@@ -278,7 +278,7 @@ export const COURSES: DemoCourse[] = [
     slug: "fisika-dan-kimia-kontekstual-sma",
     title: "Fisika & Kimia Kontekstual SMA (Kurikulum Merdeka)",
     subtitle: "Dinamika, listrik-magnet, stoikiometri, dan kesetimbangan kimia SMA",
-    category: "sma-saintek-dan-soshum",
+    category: "sma-ipa-dan-ips",
     level: "INTERMEDIATE",
     educationLevels: ["SMA"],
     access: "PAID",
@@ -286,7 +286,7 @@ export const COURSES: DemoCourse[] = [
     usd: 900,
     inr: 64900,
     instructors: [1],
-    description: "Pendalaman konsep Saintek SMA kelas 10–12 yang mengaitkan hukum fisika dan reaksi kimia dengan eksperimen nyata serta soal ujian sekolah dan seleksi PTN.",
+    description: "Pendalaman konsep IPA SMA kelas 10–12 yang mengaitkan hukum fisika dan reaksi kimia dengan eksperimen nyata serta soal ujian sekolah dan seleksi PTN.",
     outcomes: ["Menganalisis dinamika gerak, usaha-energi, dan rangkaian listrik", "Menghitung stoikiometri reaksi dan pH larutan", "Memahami laju reaksi dan kesetimbangan kimia"],
     prerequisites: ["IPA Terpadu SMP"],
     sections: [
@@ -295,10 +295,10 @@ export const COURSES: DemoCourse[] = [
     ],
   },
   {
-    slug: "ekonomi-geografi-dan-sosiologi-soshum-sma",
-    title: "Ekonomi, Geografi & Sosiologi Soshum SMA",
+    slug: "ekonomi-geografi-dan-sosiologi-ips-sma",
+    title: "Ekonomi, Geografi & Sosiologi IPS SMA",
     subtitle: "Mekanisme pasar, kebijakan moneter-fiskal, SIG, dan struktur sosial SMA",
-    category: "sma-saintek-dan-soshum",
+    category: "sma-ipa-dan-ips",
     level: "INTERMEDIATE",
     educationLevels: ["SMA"],
     access: "PAID",
@@ -306,7 +306,7 @@ export const COURSES: DemoCourse[] = [
     usd: 800,
     inr: 54900,
     instructors: [0, 2],
-    description: "Membahas tuntas topik inti rumpun IPS/Soshum SMA: permintaan-penawaran, pendapatan nasional, kebijakan ekonomi, geografi kebencanaan & SIG, serta dinamika sosial masyarakat.",
+    description: "Membahas tuntas topik inti rumpun IPS SMA: permintaan-penawaran, pendapatan nasional, kebijakan ekonomi, geografi kebencanaan & SIG, serta dinamika sosial masyarakat.",
     outcomes: ["Menganalisis keseimbangan pasar, elastisitas, dan inflasi", "Memahami peran bank sentral dan kebijakan fiskal", "Menghubungkan konsep geografi dan sosiologi dengan isu Indonesia"],
     prerequisites: ["IPS Terpadu SMP"],
     sections: [

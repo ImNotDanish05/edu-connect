@@ -37,7 +37,7 @@ export const INTEREST_TAG_LABELS: Record<InterestTag, string> = {
   matematika: "Matematika",
   "ipas-sd": "IPAS (SD)",
   "ipa-terpadu": "IPA Terpadu (SMP)",
-  "ips-soshum": "IPS & Soshum",
+  "ips-soshum": "IPS",
   "bahasa-indonesia": "Bahasa Indonesia",
   "bahasa-inggris": "Bahasa Inggris",
   fisika: "Fisika",

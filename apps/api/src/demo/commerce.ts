@@ -51,8 +51,8 @@ function target(rand: () => number): number {
 
 export const DEMO_BUNDLES = [
   {
-    slug: "paket-persiapan-snbt-dan-saintek-sma",
-    title: "Paket Persiapan SNBT & Pendalaman Saintek SMA",
+    slug: "paket-persiapan-snbt-dan-ipa-sma",
+    title: "Paket Persiapan SNBT & Pendalaman IPA SMA",
     description: "Penalaran matematika SNBT, literasi bahasa Indonesia & Inggris, serta Fisika-Kimia SMA dalam satu paket hemat.",
     courses: ["penalaran-matematika-dan-kuantitatif-snbt", "literasi-bahasa-indonesia-dan-inggris-snbt", "fisika-dan-kimia-kontekstual-sma"],
     usd: 1200,
