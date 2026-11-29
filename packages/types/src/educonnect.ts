@@ -3,54 +3,53 @@
  * Re-exported from packages/types/src/index.ts.
  */
 
-export const EDUCATION_LEVELS = ["SD", "SMP", "SMA", "KULIAH"] as const;
+export const EDUCATION_LEVELS = ["SD", "SMP", "SMA"] as const;
 export type EducationLevel = (typeof EDUCATION_LEVELS)[number];
 
 export const EDUCATION_LEVEL_LABELS: Record<EducationLevel, string> = {
   SD: "SD",
   SMP: "SMP",
   SMA: "SMA / SMK",
-  KULIAH: "Kuliah",
 };
 
-/** Fixed interest vocabulary shared between student profiles and mentors. */
+/** Fixed Kurikulum Merdeka SD–SMA/SMK interest vocabulary shared between student profiles and mentors. */
 export const INTEREST_TAGS = [
   "matematika",
-  "sains",
-  "bahasa-inggris",
+  "ipas-sd",
+  "ipa-terpadu",
+  "ips-soshum",
   "bahasa-indonesia",
-  "akuntansi",
-  "ekonomi",
-  "biologi",
+  "bahasa-inggris",
   "fisika",
   "kimia",
-  "coding",
-  "desain",
-  "public-speaking",
+  "biologi",
+  "ekonomi",
+  "geografi-sejarah",
+  "kejuruan-smk",
   "persiapan-snbt",
   "olimpiade",
-  "skripsi",
+  "public-speaking",
   "beasiswa",
 ] as const;
 export type InterestTag = (typeof INTEREST_TAGS)[number];
 
 export const INTEREST_TAG_LABELS: Record<InterestTag, string> = {
   matematika: "Matematika",
-  sains: "Sains Terpadu",
-  "bahasa-inggris": "Bahasa Inggris",
+  "ipas-sd": "IPAS (SD)",
+  "ipa-terpadu": "IPA Terpadu (SMP)",
+  "ips-soshum": "IPS & Soshum",
   "bahasa-indonesia": "Bahasa Indonesia",
-  akuntansi: "Akuntansi",
-  ekonomi: "Ekonomi",
-  biologi: "Biologi",
+  "bahasa-inggris": "Bahasa Inggris",
   fisika: "Fisika",
   kimia: "Kimia",
-  coding: "Coding & IT",
-  desain: "Desain Grafis",
+  biologi: "Biologi",
+  ekonomi: "Ekonomi",
+  "geografi-sejarah": "Geografi & Sejarah",
+  "kejuruan-smk": "Kejuruan & Praktik SMK",
+  "persiapan-snbt": "Persiapan UTBK-SNBT",
+  olimpiade: "Olimpiade Sains / OSN",
   "public-speaking": "Public Speaking",
-  "persiapan-snbt": "Persiapan SNBT",
-  olimpiade: "Olimpiade Sains",
-  skripsi: "Riset & Skripsi",
-  beasiswa: "Persiapan Beasiswa",
+  beasiswa: "Beasiswa & Lomba Pelajar",
 };
 
 export interface StudentLearningProfile {
@@ -63,6 +62,14 @@ export interface StudentLearningProfile {
 // ─── Feature 1.3: 1-on-1 Mentoring ──────────────────────────────────────────
 
 export type MentorSessionStatus = "PENDING" | "CONFIRMED" | "DECLINED" | "CANCELED" | "COMPLETED";
+export type MentorDeliveryMode = "ONLINE" | "OFFLINE" | "HYBRID";
+
+export interface MentoringQuota {
+  usedThisMonth: number;
+  monthlyLimit: number;
+  remainingThisMonth: number;
+  hasActivePlan: boolean;
+}
 
 export interface Compatibility {
   score: number;
@@ -85,6 +92,8 @@ export interface MentorCard {
   avatarUrl: string | null;
   headline: string;
   institution: string | null;
+  isUndipPartner: boolean;
+  deliveryMode: MentorDeliveryMode;
   specialties: string[];
   educationLevels: EducationLevel[];
   isVerified: boolean;
@@ -112,9 +121,11 @@ export interface MentorSession {
   status: MentorSessionStatus;
   scheduledAt: string;
   durationMinutes: number;
+  deliveryMode?: "ONLINE" | "OFFLINE";
   topic: string;
   message: string | null;
   meetingUrl: string | null;
+  locationNote?: string | null;
   compatibilityScore: number | null;
   cancelReason: string | null;
   mentor: {

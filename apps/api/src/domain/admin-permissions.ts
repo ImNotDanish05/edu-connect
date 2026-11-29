@@ -17,7 +17,7 @@ import { ADMIN_AREAS } from "@open-lms/types";
 
 const AREAS: Record<Exclude<UserRole, "LEARNER">, readonly AdminArea[]> = {
   ADMIN: ADMIN_AREAS,
-  SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation"],
+  SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation", "mentoring", "opportunities", "kitbox"],
   FINANCE: ["overview", "orders", "plans", "coupons"],
   INSTRUCTOR: ["overview", "courses", "grading"],
 };

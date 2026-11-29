@@ -20,19 +20,19 @@ import { formatMoney } from "@/lib/money";
 import { qk } from "@/lib/query-keys";
 
 const PLAN_NAME_ID: Record<string, string> = {
-  "All-Access": "Paket Akses Penuh (All-Access)",
+  "All-Access": "Paket Belajar EduConnect",
 };
 
 const PLAN_DESC_ID: Record<string, string> = {
   "Every course in the catalog, including the members-only ones, for as long as you are subscribed.":
-    "Akses penuh ke seluruh modul di katalog, termasuk modul eksklusif khusus pelanggan, selama masa langgananmu aktif.",
+    "Satu langganan Rp125.000/bulan yang menyesuaikan jenjang profilmu (SD, SMP, atau SMA / SMK) beserta 6× sesi mentoring 1-on-1.",
 };
 
 const PLAN_FEATURE_ID: Record<string, string> = {
-  "Every current and future course": "Akses semua modul saat ini dan modul baru mendatang",
-  "Members-only courses": "Termasuk modul eksklusif khusus pelanggan",
+  "Every current and future course": "Akses penuh seluruh modul pembelajaran sesuai jenjang profilmu (SD / SMP / SMA-SMK)",
+  "Members-only courses": "Termasuk modul eksklusif khusus pelanggan & persiapan ujian",
   "Certificates for everything you finish": "Sertifikat kelulusan untuk setiap modul yang diselesaikan",
-  "Cancel any time": "Bebas batalkan kapan saja tanpa penalti",
+  "Cancel any time": "Akses modul & video pengantar berlabel Gratis tetap terbuka meski paket atau kuota habis",
 };
 
 function translatePlanName(name: string): string {
@@ -210,8 +210,14 @@ function PlanColumn({ plan, interval, currency, sub, first, single }: { plan: Pl
           </Button>
         ) : null}
       </div>
-      {plan.includedCourseCount > 0 || plan.features.length ? (
+      {plan.includedCourseCount > 0 || plan.monthlyMentorSessions || plan.features.length ? (
         <ul className="mt-6 space-y-2.5 text-[14.5px]">
+          {plan.monthlyMentorSessions ? (
+            <li className="flex gap-2.5 font-medium text-foreground">
+              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <span>Termasuk {plan.monthlyMentorSessions}× sesi mentoring 1-on-1 per bulan (Mitra UNDIP & Kampus Mitra)</span>
+            </li>
+          ) : null}
           {plan.includedCourseCount > 0 ? (
             <li className="flex gap-2.5">
               <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

@@ -45,6 +45,7 @@ import { markItemComplete } from "../services/progress.service";
 import { saveSettings } from "../services/settings.service";
 import { CATEGORIES, COURSES, INSTRUCTORS, LEARNERS, QA_THREADS, REVIEW_LINES, type DemoCourse, type DemoItem, type DemoQuestion } from "./content";
 import { DEMO_BUNDLES, seedCommerce, type SeededCatalog } from "./commerce";
+import { seedEduConnect } from "./educonnect";
 
 const ADMIN_EMAIL = "admin@example.com";
 const DAY = 86_400_000;
@@ -192,14 +193,14 @@ function usernameFor(name: string): string {
 function printLogins(password: string | null, fresh: boolean): void {
   const lines = [
     "",
-    `${config.PRODUCT_NAME} demo data (Northwind Academy)`,
+    `${config.PRODUCT_NAME} demo data (EduConnect SD–SMA/SMK)`,
     "",
     `  admin        ${ADMIN_EMAIL}`,
+    `  siswa (aktif) nadia.putri@example.com   (SMA Kelas 11 · paket Rp125rb/bln aktif, sesi & peluang)`,
+    `  siswa (free)  budi.santoso@example.com  (SMP Kelas 8 · belum berlangganan, modul Gratis/Preview)`,
+    `  mentor       ${emailFor(INSTRUCTORS[0].name)}  (Mentor FEB UNDIP · tab Permintaan Masuk & Jadwal)`,
     `  support      support@example.com`,
     `  finance      finance@example.com`,
-    `  instructor   ${emailFor(INSTRUCTORS[0].name)}  (owns three courses, has projects to grade)`,
-    `  learner      ${emailFor(LEARNERS[0])}  (courses in progress, a certificate, a subscription)`,
-    `  learner      ${emailFor(LEARNERS[9])}  (pays in INR through Razorpay)`,
     "",
     password ? `  password     ${password}   (shared by every demo account${fresh ? "; shown once" : ", from DEMO_PASSWORD"})` : "  password     the one printed when the demo was first seeded, or DEMO_PASSWORD",
     "",
@@ -222,7 +223,25 @@ const LEGACY_COURSE_SLUGS = [
   "data-visualization-that-explains",
 ] as const;
 
-const LEGACY_BUNDLE_SLUGS = ["data-career-starter", "production-ready-engineer"] as const;
+const PREV_COLLEGE_SLUGS = [
+  "penalaran-matematika-dan-kuantitatif",
+  "pengantar-ekonomi-dan-akuntansi-dasar",
+  "matematika-olimpiade-teori-bilangan-kombinatorika",
+  "penulisan-esai-akademik-dan-motivation-letter",
+  "metode-belajar-mandiri-dan-manajemen-waktu",
+  "penyusunan-proposal-pkm-dan-perencanaan-bisnis",
+  "biologi-dan-kimia-terpadu-konsep-inti",
+  "statistika-dasar-dan-analisis-data-penelitian",
+  "literasi-bahasa-inggris-dan-teks-akademik",
+  "komunikasi-publik-dan-presentasi-ilmiah",
+  "metodologi-penelitian-dan-karya-tulis-ilmiah",
+  "visualisasi-data-dan-desain-presentasi",
+] as const;
+
+const LEGACY_BUNDLE_SLUGS = [
+  ["data-career-starter", "paket-sains-statistika-dan-penalaran-kuantitatif"],
+  ["production-ready-engineer", "paket-ekonomi-perencanaan-bisnis-dan-riset-ilmiah"],
+] as const;
 
 export const DEMO_YOUTUBE_VIDEO_ID = "ndWpp9AVdbU";
 
@@ -271,10 +290,12 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
   // 3. Sync Courses, Sections, Items, Lectures, Quizzes, Questions, Assignments & Prices
   for (const [ci, c] of COURSES.entries()) {
     const legacySlug = LEGACY_COURSE_SLUGS[ci];
+    const prevCollegeSlug = PREV_COLLEGE_SLUGS[ci];
+    const candidates = [c.slug, ...(legacySlug ? [legacySlug] : []), ...(prevCollegeSlug ? [prevCollegeSlug] : [])];
     const row = await db
       .selectFrom("courses")
       .select(["id", "slug"])
-      .where("slug", "in", legacySlug ? [c.slug, legacySlug] : [c.slug])
+      .where("slug", "in", candidates)
       .executeTakeFirst();
     if (!row) continue;
 
@@ -288,6 +309,8 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
         outcomes: c.outcomes,
         prerequisites: c.prerequisites,
         level: c.level,
+        education_levels: c.educationLevels,
+        access_mode: c.access,
         language: "id",
       })
       .where("id", "=", row.id)
@@ -309,18 +332,21 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
       for (const [ii, it] of sec.items.entries()) {
         const itemRow = dbItems.find((x) => x.position === ii) ?? dbItems[ii];
         if (!itemRow) continue;
-        await db.updateTable("course_items").set({ title: it.title }).where("id", "=", itemRow.id).execute();
+        const expectedKind = it.kind === "QUIZ" ? "QUIZ" : it.kind === "ASSIGNMENT" ? "ASSIGNMENT" : "LECTURE";
+        if (itemRow.kind !== expectedKind) continue;
+        await db.updateTable("course_items").set({ title: it.title, is_preview: "preview" in it ? !!it.preview : false }).where("id", "=", itemRow.id).execute();
 
         if (it.kind === "ARTICLE") {
-          await db.updateTable("lectures").set({ body: it.body }).where("item_id", "=", itemRow.id).execute();
+          await db.updateTable("lectures").set({ body: it.body }).where("item_id", "=", itemRow.id).where("lecture_kind", "=", "ARTICLE").execute();
         } else if (it.kind === "VIDEO") {
           await db
             .updateTable("lectures")
             .set({ video_provider: "YOUTUBE", video_ref: DEMO_YOUTUBE_VIDEO_ID, video_status: "READY", body: it.notes ?? null })
             .where("item_id", "=", itemRow.id)
+            .where("lecture_kind", "=", "VIDEO")
             .execute();
         } else if (it.kind === "PDF") {
-          await db.updateTable("lectures").set({ body: "Unduh dan simpan rangkuman materi ini sebagai pendamping belajar." }).where("item_id", "=", itemRow.id).execute();
+          await db.updateTable("lectures").set({ body: "Unduh dan simpan rangkuman materi ini sebagai pendamping belajar." }).where("item_id", "=", itemRow.id).where("lecture_kind", "=", "PDF").execute();
         } else if (it.kind === "QUIZ") {
           await db
             .updateTable("quizzes")
@@ -381,11 +407,11 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
 
   // 4. Sync Bundles & Prices
   for (const [bi, def] of DEMO_BUNDLES.entries()) {
-    const legacySlug = LEGACY_BUNDLE_SLUGS[bi];
+    const legacySlugs = LEGACY_BUNDLE_SLUGS[bi] ?? [];
     const row = await db
       .selectFrom("bundles")
       .select(["id", "slug"])
-      .where("slug", "in", legacySlug ? [def.slug, legacySlug] : [def.slug])
+      .where("slug", "in", [def.slug, ...legacySlugs])
       .executeTakeFirst();
     if (!row) continue;
     await db.updateTable("bundles").set({ slug: def.slug, title: def.title, description: def.description }).where("id", "=", row.id).execute();
@@ -398,19 +424,25 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
     }
   }
 
-  // 5. Sync Plan
+  // 5. Sync Plan (Rp125.000/month, 6x mentor sessions/month)
   const plan = await db.selectFrom("plans").select("id").where("slug", "=", "all-access").executeTakeFirst();
   if (plan) {
     await db
       .updateTable("plans")
       .set({
-        name: "Paket Akses Penuh (All-Access)",
-        description: "Akses penuh ke seluruh modul di katalog, termasuk modul eksklusif khusus pelanggan, selama masa langgananmu aktif.",
-        features: ["Akses semua modul saat ini dan modul baru mendatang", "Termasuk modul eksklusif khusus pelanggan", "Sertifikat kelulusan untuk setiap modul yang diselesaikan", "Bebas batalkan kapan saja tanpa penalti"],
+        name: "Paket Belajar EduConnect",
+        description: "Satu langganan Rp125.000/bulan yang menyesuaikan jenjang profilmu (SD, SMP, atau SMA / SMK) beserta 6× sesi mentoring 1-on-1.",
+        features: [
+          "Akses penuh seluruh modul pembelajaran sesuai jenjang profilmu (SD / SMP / SMA-SMK)",
+          "Termasuk modul eksklusif khusus pelanggan & persiapan ujian",
+          "Sertifikat kelulusan untuk setiap modul yang diselesaikan",
+          "Akses modul & video pengantar berlabel Gratis tetap terbuka meski paket atau kuota habis",
+        ],
+        monthly_mentor_sessions: 6,
       })
       .where("id", "=", plan.id)
       .execute();
-    for (const [interval, amt] of [["MONTH", 790000], ["YEAR", 7900000]] as const) {
+    for (const [interval, amt] of [["MONTH", 125000], ["YEAR", 1250000]] as const) {
       const found = await db.selectFrom("prices").select("id").where("sellable_type", "=", "PLAN").where("sellable_id", "=", plan.id).where("currency", "=", "IDR").where("interval", "=", interval).where("active", "=", true).executeTakeFirst();
       if (found) {
         await db.updateTable("prices").set({ amount_minor: amt }).where("id", "=", found.id).execute();
@@ -433,13 +465,13 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
     await db.updateTable("qa_replies").set({ body: thread.answer }).where("thread_id", "=", qRow.id).where("is_staff", "=", true).execute();
   }
 
-  const hemat = await db.selectFrom("coupons").select("id").where("code", "=", "HEMAT50RB").executeTakeFirst();
+  const hemat = await db.selectFrom("coupons").select("id").where("code", "in", ["HEMAT25RB", "HEMAT50RB"]).executeTakeFirst();
   if (hemat) {
-    await db.updateTable("coupons").set({ amount_off_minor: 500000 }).where("id", "=", hemat.id).execute();
+    await db.updateTable("coupons").set({ code: "HEMAT25RB", description: "Potongan Rp 25.000 untuk modul apa saja", amount_off_minor: 25000 }).where("id", "=", hemat.id).execute();
   } else {
     await db
       .insertInto("coupons")
-      .values({ id: newId(), code: "HEMAT50RB", description: "Potongan Rp 5.000 untuk kursus apa saja", kind: "FIXED", amount_off_minor: 500000, currency: "IDR", scope: "COURSES", per_user_limit: 1, created_by: adminId })
+      .values({ id: newId(), code: "HEMAT25RB", description: "Potongan Rp 25.000 untuk modul apa saja", kind: "FIXED", amount_off_minor: 25000, currency: "IDR", scope: "COURSES", per_user_limit: 1, created_by: adminId })
       .execute();
   }
 
@@ -528,13 +560,8 @@ async function ensureIdrSeeded(adminId: string): Promise<void> {
           .execute();
       }
     }
-  } else {
-    // Scale up any earlier 1/10th IDR subscriptions, orders, order_items, and invoices
-    await sql`UPDATE subscriptions SET amount_minor = amount_minor * 10 WHERE currency = 'IDR' AND amount_minor < 200000`.execute(db);
-    await sql`UPDATE order_items SET unit_minor = unit_minor * 10, discount_minor = discount_minor * 10, tax_minor = tax_minor * 10, total_minor = total_minor * 10 WHERE order_id IN (SELECT id FROM orders WHERE currency = 'IDR' AND subtotal_minor < 500000)`.execute(db);
-    await sql`UPDATE invoices SET subtotal_minor = subtotal_minor * 10, discount_minor = discount_minor * 10, tax_minor = tax_minor * 10, total_minor = total_minor * 10 WHERE currency = 'IDR' AND ABS(subtotal_minor) < 500000`.execute(db);
-    await sql`UPDATE orders SET subtotal_minor = subtotal_minor * 10, discount_minor = discount_minor * 10, tax_minor = tax_minor * 10, total_minor = total_minor * 10, refunded_minor = refunded_minor * 10 WHERE currency = 'IDR' AND subtotal_minor < 500000`.execute(db);
   }
+  await seedEduConnect(adminId);
 }
 
 export async function seedDemo(): Promise<void> {
@@ -665,6 +692,7 @@ async function seed(password: string): Promise<void> {
   }
 
   await communityActivity(learners, catalog, instructors, now);
+  await seedEduConnect(admin, password);
 
   // Free sign-ups and grants happened over the last two months, not all at seed time.
   await sql`UPDATE enrollments SET created_at = now() - (random() * interval '58 days') - interval '1 day' WHERE source IN ('FREE', 'GRANT')`.execute(db);
@@ -723,6 +751,7 @@ async function createCourse(c: DemoCourse, ci: number, categoryId: Map<string, s
       outcomes: c.outcomes,
       prerequisites: c.prerequisites,
       level: c.level,
+      education_levels: c.educationLevels,
       language: "id",
       status: "PUBLISHED",
       access_mode: c.access,

@@ -9,8 +9,8 @@
  */
 import type { CouponKind, TaxMode, TaxRule } from "@open-lms/types";
 
-/** ISO 4217 minor-unit exponents that are not 2. Everything else has cents. */
-const EXPONENTS: Record<string, number> = { JPY: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, UGX: 0, BHD: 3, KWD: 3, OMR: 3, JOD: 3, TND: 3 };
+/** ISO 4217 minor-unit exponents that are not 2. IDR uses 0 (whole Rupiah) for deterministic display across browsers. */
+const EXPONENTS: Record<string, number> = { IDR: 0, JPY: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, UGX: 0, BHD: 3, KWD: 3, OMR: 3, JOD: 3, TND: 3 };
 
 export function minorExponent(currency: string): number {
   return EXPONENTS[currency.toUpperCase()] ?? 2;

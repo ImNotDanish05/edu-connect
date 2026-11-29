@@ -35,7 +35,7 @@ export function OpportunityHubPage() {
     <Page>
       <PageHeader
         title="Opportunity Hub - Beasiswa & Lomba"
-        lead="Katalog beasiswa pendidikan, olimpiade sains, dan kompetisi terverifikasi untuk siswa SD, SMP, SMA, hingga Kuliah."
+        lead="Katalog beasiswa pendidikan, olimpiade sains, dan kompetisi terverifikasi untuk siswa SD, SMP, dan SMA/SMK."
         actions={
           <Button
             variant={savedOnly ? "primary" : "outline"}

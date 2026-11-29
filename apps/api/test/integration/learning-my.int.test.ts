@@ -71,7 +71,16 @@ describe("learning: my learning", () => {
       .execute();
     await setSettings({ analytics: { timezone: "UTC" } });
     const s = (await as(ada).get("/api/my/summary").expect(200)).body as LearningSummary;
-    expect(s).toEqual({ inProgress: 1, completed: 0, certificates: 0, minutesThisWeek: 9, streakDays: 2 });
+    expect(s).toEqual({
+      inProgress: 1,
+      completed: 0,
+      certificates: 0,
+      minutesThisWeek: 9,
+      streakDays: 2,
+      mentorSessions: 0,
+      savedOpportunities: 0,
+      mentoringQuota: { hasActivePlan: false, monthlyLimit: 6, remainingThisMonth: 6, usedThisMonth: 0 },
+    });
     await setSettings({ analytics: { timezone: "Not/AZone" } });
     await as(ada).get("/api/my/summary").expect(200);
     await setSettings({ analytics: { timezone: "UTC" } });

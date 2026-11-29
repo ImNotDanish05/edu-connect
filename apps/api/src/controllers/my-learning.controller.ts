@@ -20,6 +20,10 @@ export async function saved(req: Request, res: Response) {
   res.json(await my.saved(actorOf(req), parse(pageQuery.strict(), req.query)));
 }
 
+export async function savedOpportunities(req: Request, res: Response) {
+  res.json(await my.savedOpportunities(actorOf(req), parse(pageQuery.strict(), req.query)));
+}
+
 export async function bookmarks(req: Request, res: Response) {
   res.json(await my.bookmarks(actorOf(req), parse(pageQuery.strict(), req.query)));
 }

@@ -1,5 +1,5 @@
 /** Learning endpoints: the classroom, playback, progress, notes, My Learning and certificates. See docs/api/rest-contract.md. */
-import type { Certificate, Classroom, ItemContent, ItemKind, LearningEntry, LearningSummary, Note, OfflineDownload, OfflineValidation, Page, Playback, ProgressBeat, ProgressResult, CourseCard } from "@open-lms/types";
+import type { Certificate, Classroom, CourseCard, ItemContent, ItemKind, LearningEntry, LearningSummary, Note, OfflineDownload, OfflineValidation, OpportunityCard, Page, Playback, ProgressBeat, ProgressResult } from "@open-lms/types";
 import { enc, type Helpers, type PageQuery } from "./helpers";
 
 export interface BookmarkEntry {
@@ -35,6 +35,7 @@ export function learningEndpoints(h: Helpers) {
     learning: (q?: PageQuery & { status?: "in_progress" | "completed" | "all" }) => get<Page<LearningEntry>>("/my/learning", pq(q)),
     summary: () => get<LearningSummary>("/my/summary"),
     saved: (q?: PageQuery) => get<Page<CourseCard>>("/my/saved", pq(q)),
+    savedOpportunities: (q?: PageQuery) => get<Page<OpportunityCard>>("/my/saved-opportunities", pq(q)),
     bookmarks: (q?: PageQuery) => get<Page<BookmarkEntry>>("/my/bookmarks", pq(q)),
     certificates: () => get<Certificate[]>("/my/certificates"),
     /** Which saved videos may keep playing; delete the `revoked` copies. */

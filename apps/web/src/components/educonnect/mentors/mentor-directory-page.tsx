@@ -13,30 +13,33 @@ import { Page, PageHeader } from "@/components/shell/layouts";
 import { useEduconnectCounts, useMentors } from "@/lib/educonnect/hooks";
 
 const SPECIALTY_OPTIONS = [
-  "Akuntansi",
   "Ekonomi",
   "Matematika",
+  "IPAS",
+  "IPA Terpadu",
+  "IPS & Soshum",
   "Persiapan SNBT",
   "Biologi",
   "Fisika",
-  "Coding",
+  "Kimia",
+  "Kejuruan SMK",
   "Public Speaking",
   "Beasiswa",
-  "Business Plan",
 ];
 
 const formatIdr = (amount: number) =>
   amount <= 0
-    ? "Gratis (Relawan)"
+    ? "Termasuk Paket (6×/bln)"
     : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 
 export function MentorDirectoryPage() {
   const [level, setLevel] = useState<EducationLevel | "">("");
   const [specialty, setSpecialty] = useState<string>("");
+  const [undipOnly, setUndipOnly] = useState<boolean>(false);
   const [q, setQ] = useState<string>("");
   const [sort, setSort] = useState<"match" | "popular">("match");
 
-  const mentors = useMentors({ level, specialty, q, sort });
+  const mentors = useMentors({ level, specialty, undipOnly, q, sort });
   const counts = useEduconnectCounts();
   const activeCount = (counts.data?.mentorSessions ?? 0) + (counts.data?.pendingSessions ?? 0);
 
@@ -67,6 +70,15 @@ export function MentorDirectoryPage() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <LevelFilterPills value={level} onChange={setLevel} />
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant={undipOnly ? "primary" : "outline"}
+                size="sm"
+                onClick={() => setUndipOnly((v) => !v)}
+                data-testid="mentor-filter-undip"
+              >
+                Mitra UNDIP
+              </Button>
               <NativeSelect
                 aria-label="Filter spesialisasi"
                 value={specialty}
@@ -170,6 +182,19 @@ export function MentorDirectoryCard({ mentor: m }: { mentor: MentorCardDto }) {
                   <span className="truncate">{m.institution}</span>
                 </p>
               ) : null}
+              <p className="mt-1">
+                <span
+                  className={
+                    m.isUndipPartner
+                      ? "inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary"
+                      : "inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                  }
+                >
+                  {m.isUndipPartner
+                    ? `Mitra UNDIP · ${m.deliveryMode === "HYBRID" ? "Online & Offline" : m.deliveryMode === "OFFLINE" ? "Offline" : "Online"}`
+                    : "Kampus Mitra · Online Saja"}
+                </span>
+              </p>
             </div>
           </div>
         </div>

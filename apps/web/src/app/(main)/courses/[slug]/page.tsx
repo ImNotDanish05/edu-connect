@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { AcademyMeta, CourseDetail } from "@open-lms/types";
 import { CoursePage } from "@/components/course/course-page";
+import { exponentOf } from "@/lib/money";
 import { jsonLd, publicOrigin, serverGet } from "@/lib/server-api";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,7 +46,7 @@ function courseJsonLd(c: CourseDetail, meta: AcademyMeta | null, origin: string)
   const url = `${origin}/courses/${enc(c.slug)}`;
   const provider = { "@type": "Organization", name: meta?.academyName || "Academy", sameAs: origin };
   const price = c.access.state === "SIGNED_OUT" ? c.access.price : c.price;
-  const exp = (cur: string) => new Intl.NumberFormat("en", { style: "currency", currency: cur }).resolvedOptions().maximumFractionDigits ?? 2;
+  const exp = exponentOf;
   const offers =
     c.accessMode === "FREE"
       ? { "@type": "Offer", price: 0, priceCurrency: meta?.defaultCurrency ?? "USD", category: "Free", availability: "https://schema.org/InStock", url }

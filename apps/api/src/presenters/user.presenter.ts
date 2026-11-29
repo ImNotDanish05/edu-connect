@@ -1,4 +1,4 @@
-import { EMAIL_CATEGORIES, PUSH_DEFAULTS, type EmailCategory, type Me, type UserSummary } from "@open-lms/types";
+import { EMAIL_CATEGORIES, PUSH_DEFAULTS, type EmailCategory, type InterestTag, type Me, type UserSummary } from "@open-lms/types";
 import { type Executor, db } from "../db/kysely";
 import { isOperator } from "../domain/admin-permissions";
 import { userRepo, type SummaryRow, type UserRow } from "../repositories/user.repository";
@@ -43,7 +43,11 @@ export function pushPreferences(stored: unknown): Record<EmailCategory, boolean>
 }
 
 export async function toMe(row: UserRow, exec: Executor = db): Promise<Me> {
-  const [summary, subscription] = await Promise.all([summaryOf(row.id, exec), liveSubscriptionOf(row.id, exec)]);
+  const [summary, subscription, mentorRow] = await Promise.all([
+    summaryOf(row.id, exec),
+    liveSubscriptionOf(row.id, exec),
+    exec.selectFrom("mentor_profiles").select("id").where("user_id", "=", row.id).where("is_active", "=", true).executeTakeFirst(),
+  ]);
   return {
     ...(summary as UserSummary),
     email: row.email,
@@ -60,5 +64,10 @@ export async function toMe(row: UserRow, exec: Executor = db): Promise<Me> {
     deletionRequestedAt: row.deletion_requested_at?.toISOString() ?? null,
     canOpenAdmin: isOperator(row.role),
     subscription,
+    educationLevel: row.education_level,
+    gradeYear: row.grade_year,
+    interests: (row.interests ?? []) as InterestTag[],
+    learningGoals: row.learning_goals,
+    isMentor: !!mentorRow,
   };
 }

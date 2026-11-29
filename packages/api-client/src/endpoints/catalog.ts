@@ -1,5 +1,5 @@
 /** Catalog endpoints: browse, course pages, bundles, instructors, free enrollment and the wishlist. See docs/api/rest-contract.md. */
-import type { BundleCard, BundleDetail, CatalogFacets, CatalogMinRating, CatalogSort, Category, CourseCard, CourseDetail, CourseLength, CourseLevel, Instructor, Page, Review } from "@open-lms/types";
+import type { BundleCard, BundleDetail, CatalogFacets, CatalogMinRating, CatalogSort, Category, CourseCard, CourseDetail, CourseLength, CourseLevel, EducationLevel, Instructor, Page, Review } from "@open-lms/types";
 import { enc, type Helpers, type PageQuery } from "./helpers";
 
 export interface CatalogFilters {
@@ -7,6 +7,7 @@ export interface CatalogFilters {
   /** A category slug. */
   category?: string;
   level?: CourseLevel;
+  educationLevel?: EducationLevel;
   language?: string;
   price?: "free" | "paid" | "subscription";
   /** Average rating at least this; unrated courses are left out. */

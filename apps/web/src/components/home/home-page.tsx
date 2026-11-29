@@ -134,7 +134,7 @@ function Hero() {
             </h1>
           )}
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
-            Platform terpadu untuk pelajar SD, SMP, SMA, hingga Kuliah: modul terkurasi, bimbingan langsung bersama mentor mahasiswa berprestasi, info beasiswa & olimpiade, serta gerakan berbagi KitBox gratis.
+            Platform terpadu untuk pelajar SD, SMP, dan SMA/SMK: modul terkurasi, bimbingan langsung bersama mentor mahasiswa berprestasi, info beasiswa & olimpiade, serta gerakan berbagi KitBox gratis.
           </p>
         </div>
         <div className="min-w-0 animate-rise [animation-delay:80ms]">
@@ -270,7 +270,7 @@ function Categories() {
 }
 
 const STEPS = [
-  { title: "1. Profil & Jenjang", body: "Tentukan jenjang pendidikan (SD/SMP/SMA/Kuliah), minat bidang studi, dan target belajarmu." },
+  { title: "1. Profil & Jenjang", body: "Tentukan jenjang pendidikan (SD, SMP, atau SMA/SMK), minat bidang studi, dan target belajarmu." },
   { title: "2. Modul Terkurasi", body: "Pelajari video materi, artikel, dan kuis interaktif secara bertahap sesuai kurikulum." },
   { title: "3. Mentor 1-on-1", body: "Cocokkan profilmu dengan kakak tingkat & mahasiswa berprestasi untuk sesi konsultasi langsung." },
   { title: "4. Peluang & KitBox", body: "Pantau hitung mundur beasiswa & olimpiade, serta ajukan atau donasikan perlengkapan belajar di KitBox." },

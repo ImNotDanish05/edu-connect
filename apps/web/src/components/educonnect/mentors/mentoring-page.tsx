@@ -25,16 +25,15 @@ import {
 import { UnderlineTabs } from "@/components/common/underline-tabs";
 import { StatusBadge } from "@/components/educonnect/common/status-badge";
 import { Page, PageHeader } from "@/components/shell/layouts";
+import { useAuth } from "@/lib/auth";
 import {
   useActiveMentor,
-  useAdminMentors,
   useCancelSession,
   useCompleteSession,
   useConfirmSession,
   useDeclineSession,
+  useMentoringQuota,
   useMySessions,
-  useResetEduconnectDemo,
-  useSwitchActiveMentor,
   useUpdateMentorAvailability,
 } from "@/lib/educonnect/hooks";
 import { WEEKDAY_NAMES_ID, formatMinuteOfDay, formatWibDateTime } from "@/lib/educonnect/mentor-slots";
@@ -51,77 +50,76 @@ const STATUS_FILTERS: { value: MentorSessionStatus | "ALL"; label: string }[] = 
 ];
 
 export function MentoringPage() {
+  const { status: authStatus, user } = useAuth();
   const [tab, setTab] = useState<Tab>("student");
   const [statusFilter, setStatusFilter] = useState<MentorSessionStatus | "ALL">("ALL");
 
   const studentSessions = useMySessions("student", statusFilter);
   const incomingSessions = useMySessions("mentor", "ALL");
   const activeMentor = useActiveMentor();
-  const allMentors = useAdminMentors();
-  const switchMentor = useSwitchActiveMentor();
-  const resetDemo = useResetEduconnectDemo();
+  const quotaQuery = useMentoringQuota();
 
+  const isMentor = !!user?.isMentor || !!activeMentor.data;
   const pendingIncomingCount = (incomingSessions.data ?? []).filter((s) => s.status === "PENDING").length;
 
   const tabs: { value: Tab; label: string; count?: number }[] = [
     { value: "student", label: "Sesi Saya (Siswa)", count: studentSessions.data?.length },
-    { value: "incoming", label: "Permintaan Masuk (Mode Mentor)", count: pendingIncomingCount },
-    { value: "schedule", label: "Jadwal Mingguan Mentor" },
+    ...(isMentor
+      ? [
+          { value: "incoming" as const, label: "Permintaan Masuk (Mentor)", count: pendingIncomingCount },
+          { value: "schedule" as const, label: "Jadwal Mingguan Mentor" },
+        ]
+      : []),
   ];
 
   return (
     <Page>
       <PageHeader
         title="Sesi Mentoring 1-on-1"
-        lead="Pantau status permintaan bimbinganmu, bergabung ke link pertemuan, atau simulasi konfirmasi sebagai Mentor."
+        lead="Pantau status permintaan bimbinganmu, bergabung ke link Google Meet/Zoom, atau kelola permintaan sesi masuk sebagai Mentor."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                resetDemo.mutate(undefined, {
-                  onSuccess: () => toast.success({ title: "Data demo berhasil di-reset ke kondisi awal" }),
-                })
-              }
-              data-testid="reset-demo-btn"
-            >
-              <RotateCcw className="size-4" />
-              <span>Reset Data Demo</span>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/mentors">Cari Mentor Baru</Link>
-            </Button>
-          </div>
+          <Button asChild size="sm">
+            <Link href="/mentors">Cari Mentor Baru</Link>
+          </Button>
         }
       />
 
-      <div className="mb-5 flex flex-col justify-between gap-3 rounded-card border border-primary/25 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center">
-        <div className="text-[13px]">
-          <span className="font-semibold text-foreground">Mode Simulasi Demo UAS:</span>{" "}
-          <span className="text-muted-foreground">
-            Gunakan tab <strong>Permintaan Masuk</strong> untuk mempraktikkan konfirmasi sesi & input link Google Meet sebagai Mentor.
-          </span>
+      {authStatus !== "signed-in" ? (
+        <div className="mb-5 flex flex-col justify-between gap-3 rounded-card border border-amber-500/30 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center">
+          <p className="text-[13.5px] text-foreground">
+            Masuk terlebih dahulu untuk melihat riwayat booking, sisa kuota 6×/bulan, atau permintaan masuk mentor.
+          </p>
+          <Button asChild size="sm">
+            <Link href="/login?next=/mentoring">Masuk</Link>
+          </Button>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <label htmlFor="active-mentor-select" className="text-[12.5px] font-medium text-muted-foreground">
-            Akun Mentor:
-          </label>
-          <NativeSelect
-            id="active-mentor-select"
-            value={activeMentor.data?.id ?? ""}
-            onChange={(e) => switchMentor.mutate(e.target.value)}
-            className="h-8 text-[12.5px]"
-            data-testid="active-mentor-switcher"
-          >
-            {(allMentors.data ?? []).map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.displayName}
-              </option>
-            ))}
-          </NativeSelect>
+      ) : (
+        <div className="mb-5 flex flex-col justify-between gap-3 rounded-card border border-primary/25 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center">
+          <div className="text-[13px]">
+            {quotaQuery.data ? (
+              <>
+                <span className="font-semibold text-foreground">
+                  Kuota Mentoring Paket: sisa {quotaQuery.data.remainingThisMonth} / {quotaQuery.data.monthlyLimit} sesi bulan ini
+                </span>{" "}
+                <span className="text-muted-foreground">
+                  (terpakai {quotaQuery.data.usedThisMonth} sesi
+                  {quotaQuery.data.hasActivePlan ? " · Paket Aktif" : " · Mode Demo"}
+                  ).
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">Memuat status kuota mentoring bulanan...</span>
+            )}
+          </div>
+          {!isMentor ? (
+            <span className="text-[12px] text-muted-foreground">
+              Login dengan akun Mentor (mis. <code className="font-mono">rizky.pratama@example.com</code>) untuk tab Mentor.
+            </span>
+          ) : (
+            <span className="text-[12px] font-medium text-primary">Mode Mentor Aktif: {activeMentor.data?.displayName}</span>
+          )}
         </div>
-      </div>
+      )}
 
       <UnderlineTabs label="Tab Mentoring" tabs={tabs} value={tab} onChange={setTab} />
 

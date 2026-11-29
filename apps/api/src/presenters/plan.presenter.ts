@@ -43,6 +43,7 @@ export async function presentPlans(plans: PlanRow[], currency: string, exec: Exe
     description: p.description,
     features: p.features,
     trialDays: p.trial_days,
+    monthlyMentorSessions: p.monthly_mentor_sessions,
     prices: (prices.get(p.id) ?? []).filter((r) => r.currency === currency && r.interval).map((r) => ({ id: r.id, interval: r.interval as "MONTH" | "YEAR", price: money(r.amount_minor, r.currency) })),
     includedCourseCount: included,
   }));

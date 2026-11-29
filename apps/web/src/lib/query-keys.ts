@@ -61,6 +61,7 @@ export const qk = {
   mentorSlots: (username: string) => ["mentors", "slots", username] as const,
   mySessions: (asRole: string, status?: string) => ["my-sessions", asRole, status ?? "ALL"] as const,
   mySessionsAll: ["my-sessions"] as const,
+  mentoringQuota: ["mentoring-quota"] as const,
   opportunities: (f?: F) => ["opportunities", f ?? {}] as const,
   opportunitiesAll: ["opportunities"] as const,
   opportunity: (slug: string) => ["opportunities", "detail", slug] as const,

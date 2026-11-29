@@ -6,6 +6,7 @@ import {
   EDUCATION_LEVELS,
   EDUCATION_LEVEL_LABELS,
   type EducationLevel,
+  type OpportunityDetail,
   type OpportunityKind,
   type OpportunityStatus,
 } from "@open-lms/types";
@@ -18,7 +19,6 @@ import { LevelChips } from "@/components/educonnect/common/level-chips";
 import { StatusBadge } from "@/components/educonnect/common/status-badge";
 import { VerifiedBadge } from "@/components/educonnect/common/verified-badge";
 import { useAdminOpportunities, useAdminUpsertOpportunity } from "@/lib/educonnect/hooks";
-import type { StoredOpportunity } from "@/lib/educonnect/mock-store";
 
 type StatusTab = "ALL" | OpportunityStatus;
 
@@ -28,7 +28,7 @@ export function AdminOpportunitiesPage() {
   const oppsQuery = useAdminOpportunities();
   const upsertOpp = useAdminUpsertOpportunity();
 
-  const [selected, setSelected] = useState<StoredOpportunity | null>(null);
+  const [selected, setSelected] = useState<OpportunityDetail | null>(null);
   const [creating, setCreating] = useState(false);
 
   const [title, setTitle] = useState("");
@@ -45,7 +45,7 @@ export function AdminOpportunitiesPage() {
   const [isVerified, setIsVerified] = useState(true);
   const [status, setStatus] = useState<OpportunityStatus>("PUBLISHED");
 
-  const openEditor = (o: StoredOpportunity | null) => {
+  const openEditor = (o: OpportunityDetail | null) => {
     if (o) {
       setSelected(o);
       setCreating(false);
@@ -53,7 +53,7 @@ export function AdminOpportunitiesPage() {
       setKind(o.kind);
       setOrganizer(o.organizer);
       setSummary(o.summary);
-      setDescription(o.descriptionHtml.replace(/<\/?p>/g, "\n").trim());
+      setDescription(o.descriptionHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
       setReqsText(o.requirements.join("\n"));
       setBenefitsText(o.benefits.join("\n"));
       setLevels(o.educationLevels);
@@ -62,7 +62,7 @@ export function AdminOpportunitiesPage() {
       const diffDays = Math.max(1, Math.round((Date.parse(o.deadlineAt) - Date.now()) / 86400_000));
       setDaysAhead(String(diffDays));
       setIsVerified(o.isVerified);
-      setStatus(o.status);
+      setStatus(o.status ?? "PUBLISHED");
     } else {
       setSelected(null);
       setCreating(true);
@@ -124,7 +124,7 @@ export function AdminOpportunitiesPage() {
       return `${o.title} ${o.organizer}`.toLowerCase().includes(term);
     });
 
-  const columns: Column<StoredOpportunity>[] = [
+  const columns: Column<OpportunityDetail>[] = [
     {
       key: "title",
       header: "Judul Peluang",
@@ -160,7 +160,7 @@ export function AdminOpportunitiesPage() {
     {
       key: "status",
       header: "Status",
-      cell: (o) => <StatusBadge status={o.status} />,
+      cell: (o) => <StatusBadge status={o.status ?? "PUBLISHED"} />,
     },
   ];
 

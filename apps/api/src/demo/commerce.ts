@@ -51,29 +51,29 @@ function target(rand: () => number): number {
 
 export const DEMO_BUNDLES = [
   {
-    slug: "paket-sains-statistika-dan-penalaran-kuantitatif",
-    title: "Paket Sains, Statistika, dan Penalaran Kuantitatif",
-    description: "Penalaran matematika, statistika penelitian, dan matematika olimpiade: tiga modul fondasi kuantitatif dan sains dalam satu paket terpadu.",
-    courses: ["penalaran-matematika-dan-kuantitatif", "statistika-dasar-dan-analisis-data-penelitian", "matematika-olimpiade-teori-bilangan-kombinatorika"],
-    usd: 12900,
-    inr: 999900,
-    idr: 2990000,
+    slug: "paket-persiapan-snbt-dan-saintek-sma",
+    title: "Paket Persiapan SNBT & Pendalaman Saintek SMA",
+    description: "Penalaran matematika SNBT, literasi bahasa Indonesia & Inggris, serta Fisika-Kimia SMA dalam satu paket hemat.",
+    courses: ["penalaran-matematika-dan-kuantitatif-snbt", "literasi-bahasa-indonesia-dan-inggris-snbt", "fisika-dan-kimia-kontekstual-sma"],
+    usd: 1200,
+    inr: 99900,
+    idr: 99000,
   },
   {
-    slug: "paket-ekonomi-perencanaan-bisnis-dan-riset-ilmiah",
-    title: "Paket Ekonomi, Perencanaan Bisnis, dan Riset Ilmiah",
-    description: "Pengantar ekonomi & akuntansi, penyusunan proposal PKM-K/perencanaan bisnis, serta metodologi karya tulis ilmiah untuk pelajar dan mahasiswa.",
-    courses: ["pengantar-ekonomi-dan-akuntansi-dasar", "penyusunan-proposal-pkm-dan-perencanaan-bisnis", "metodologi-penelitian-dan-karya-tulis-ilmiah"],
-    usd: 16900,
-    inr: 1299900,
-    idr: 3990000,
+    slug: "paket-fondasi-smp-sains-dan-ips",
+    title: "Paket Fondasi Lengkap SMP (Matematika, IPA & IPS)",
+    description: "Aljabar & geometri SMP, IPA Terpadu Fisika-Biologi, serta wawasan IPS Geografi-Sejarah-Ekonomi untuk siswa SMP.",
+    courses: ["aljabar-geometri-dan-bedah-soal-matematika-smp", "konsep-inti-ipa-terpadu-fisika-biologi-smp", "wawasan-ips-terpadu-geografi-sejarah-ekonomi-smp"],
+    usd: 1000,
+    inr: 79900,
+    idr: 79000,
   },
 ] as const;
 
 type DemoCurrency = "IDR" | "USD" | "INR";
 const countryOf = (c: DemoCurrency) => (c === "IDR" ? "ID" : c === "INR" ? "IN" : "US");
 const planAmount = (c: DemoCurrency, interval: "MONTH" | "YEAR") =>
-  c === "IDR" ? (interval === "YEAR" ? 7900000 : 790000) : c === "USD" ? (interval === "YEAR" ? 19000 : 1900) : interval === "YEAR" ? 1499900 : 149900;
+  c === "IDR" ? (interval === "YEAR" ? 1250000 : 125000) : c === "USD" ? (interval === "YEAR" ? 19000 : 1900) : interval === "YEAR" ? 1499900 : 149900;
 const bundleAmount = (b: (typeof DEMO_BUNDLES)[number], c: DemoCurrency) => (c === "IDR" ? b.idr : c === "INR" ? b.inr : b.usd);
 const courseAmount = (course: SeededCourse, c: DemoCurrency) => (c === "IDR" ? course.idr : c === "INR" ? course.inr : course.usd);
 
@@ -104,10 +104,16 @@ export async function seedCommerce(ctx: Ctx): Promise<{ enrollments: PlannedEnro
     .values({
       id: planId,
       slug: "all-access",
-      name: "Paket Akses Penuh (All-Access)",
-      description: "Akses penuh ke seluruh modul di katalog, termasuk modul eksklusif khusus pelanggan, selama masa langgananmu aktif.",
-      features: ["Akses semua modul saat ini dan modul baru mendatang", "Termasuk modul eksklusif khusus pelanggan", "Sertifikat kelulusan untuk setiap modul yang diselesaikan", "Bebas batalkan kapan saja tanpa penalti"],
+      name: "Paket Belajar EduConnect",
+      description: "Satu langganan Rp125.000/bulan yang menyesuaikan jenjang profilmu (SD, SMP, atau SMA / SMK) beserta 6× sesi mentoring 1-on-1.",
+      features: [
+        "Akses penuh seluruh modul pembelajaran sesuai jenjang profilmu (SD / SMP / SMA-SMK)",
+        "Termasuk modul eksklusif khusus pelanggan & persiapan ujian",
+        "Sertifikat kelulusan untuk setiap modul yang diselesaikan",
+        "Akses modul & video pengantar berlabel Gratis tetap terbuka meski paket atau kuota habis",
+      ],
       trial_days: 7,
+      monthly_mentor_sessions: 6,
       status: "ACTIVE",
     })
     .execute();
@@ -117,8 +123,8 @@ export async function seedCommerce(ctx: Ctx): Promise<{ enrollments: PlannedEnro
     INR: { MONTH: newId(), YEAR: newId() },
   };
   await db.insertInto("prices").values([
-    { id: planPrices.IDR.MONTH, sellable_type: "PLAN", sellable_id: planId, currency: "IDR", amount_minor: 790000, interval: "MONTH" },
-    { id: planPrices.IDR.YEAR, sellable_type: "PLAN", sellable_id: planId, currency: "IDR", amount_minor: 7900000, interval: "YEAR" },
+    { id: planPrices.IDR.MONTH, sellable_type: "PLAN", sellable_id: planId, currency: "IDR", amount_minor: 125000, interval: "MONTH" },
+    { id: planPrices.IDR.YEAR, sellable_type: "PLAN", sellable_id: planId, currency: "IDR", amount_minor: 1250000, interval: "YEAR" },
     { id: planPrices.USD.MONTH, sellable_type: "PLAN", sellable_id: planId, currency: "USD", amount_minor: 1900, interval: "MONTH" },
     { id: planPrices.USD.YEAR, sellable_type: "PLAN", sellable_id: planId, currency: "USD", amount_minor: 19000, interval: "YEAR" },
     { id: planPrices.INR.MONTH, sellable_type: "PLAN", sellable_id: planId, currency: "INR", amount_minor: 149900, interval: "MONTH" },
@@ -129,7 +135,7 @@ export async function seedCommerce(ctx: Ctx): Promise<{ enrollments: PlannedEnro
   const welcome = newId();
   await db.insertInto("coupons").values([
     { id: welcome, code: "WELCOME20", description: "20% off your first course", kind: "PERCENT", percent_off: 20, scope: "COURSES", max_redemptions: 500, per_user_limit: 1, created_by: ctx.admin },
-    { id: newId(), code: "HEMAT50RB", description: "Potongan Rp 5.000 untuk kursus apa saja", kind: "FIXED", amount_off_minor: 500000, currency: "IDR", scope: "COURSES", per_user_limit: 1, created_by: ctx.admin },
+    { id: newId(), code: "HEMAT25RB", description: "Potongan Rp 25.000 untuk modul apa saja", kind: "FIXED", amount_off_minor: 25000, currency: "IDR", scope: "COURSES", per_user_limit: 1, created_by: ctx.admin },
     { id: newId(), code: "INR500", description: "₹500 off any course", kind: "FIXED", amount_off_minor: 50000, currency: "INR", scope: "COURSES", per_user_limit: 1, created_by: ctx.admin },
     { id: newId(), code: "BUNDLE15", description: "15% off bundles", kind: "PERCENT", percent_off: 15, scope: "BUNDLES", per_user_limit: 1, expires_at: new Date(now + 45 * DAY), created_by: ctx.admin },
   ]).execute();
@@ -241,7 +247,7 @@ export async function seedCommerce(ctx: Ctx): Promise<{ enrollments: PlannedEnro
   // An abandoned checkout, so the orders list shows every state.
   const l = learners[7]!;
   const c = paid[0]!;
-  await createOrder({ userId: l.id, kind: "ONE_TIME", currency: "IDR", lines: [{ type: "COURSE", id: c.id, title: c.title, unit: c.idr ?? 1490000, priceId: null }], couponId: null, couponCode: null, country: "ID", name: l.name, settings, at: new Date(now - 2 * DAY), planId: null, priceId: null, status: "EXPIRED" });
+  await createOrder({ userId: l.id, kind: "ONE_TIME", currency: "IDR", lines: [{ type: "COURSE", id: c.id, title: c.title, unit: c.idr ?? 49000, priceId: null }], couponId: null, couponCode: null, country: "ID", name: l.name, settings, at: new Date(now - 2 * DAY), planId: null, priceId: null, status: "EXPIRED" });
 
   return { enrollments: dedupe(planned), orders };
 }

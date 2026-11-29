@@ -16,6 +16,8 @@ router.get("/learning", authenticate, ctrl.learning);
 router.get("/summary", authenticate, ctrl.summary);
 /** Your wishlist of published courses, newest first (`Page<CourseCard>`). */
 router.get("/saved", authenticate, ctrl.saved);
+/** Your saved opportunities (scholarships & competitions), newest first (`Page<OpportunityCard>`). */
+router.get("/saved-opportunities", authenticate, ctrl.savedOpportunities);
 /** Your bookmarks, newest first: `Page<{ item: { id, title, kind }, course: { slug, title }, createdAt }>`. */
 router.get("/bookmarks", authenticate, ctrl.bookmarks);
 /** Your certificates, newest first (`Certificate[]`, with signed `pdfUrl` once rendered). */

@@ -27,6 +27,8 @@ export interface Plan {
   description: string;
   features: string[];
   trialDays: number;
+  /** Monthly 1-on-1 mentoring session quota included in the plan (default 6). */
+  monthlyMentorSessions?: number;
   /** In the requested currency; empty when the plan is not sold in it. */
   prices: PlanPrice[];
   includedCourseCount: number;

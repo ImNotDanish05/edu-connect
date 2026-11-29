@@ -4,7 +4,7 @@
  * whatever arrives (ignoring junk), serialise in a stable order, and turn the state into
  * the API query.
  */
-import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel } from "@open-lms/types";
+import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, EDUCATION_LEVELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel, type EducationLevel } from "@open-lms/types";
 import type { CatalogQuery } from "@open-lms/api-client";
 
 export type PriceFilter = "free" | "paid" | "subscription";
@@ -13,6 +13,7 @@ export interface CatalogUrlState {
   q?: string;
   category?: string;
   level?: CourseLevel;
+  educationLevel?: EducationLevel;
   language?: string;
   price?: PriceFilter;
   /** `rating=4` in the URL, `minRating` for the API. */
@@ -79,6 +80,8 @@ export function parseCatalogParams(src: ParamSource): CatalogUrlState {
   if (category && SLUG.test(category)) out.category = category;
   const level = levelFromParam(read(src, "level"));
   if (level) out.level = level;
+  const ed = read(src, "jenjang")?.toUpperCase() ?? read(src, "educationLevel")?.toUpperCase();
+  if (ed && (EDUCATION_LEVELS as readonly string[]).includes(ed)) out.educationLevel = ed as EducationLevel;
   const language = read(src, "language");
   if (language && LANG.test(language)) out.language = language.toLowerCase();
   const price = read(src, "price")?.toLowerCase();
@@ -100,6 +103,7 @@ export function serializeCatalogParams(state: CatalogUrlState): string {
   if (state.q?.trim()) p.set("q", state.q.trim());
   if (state.category) p.set("category", state.category);
   if (state.level) p.set("level", levelToParam(state.level));
+  if (state.educationLevel) p.set("jenjang", state.educationLevel.toLowerCase());
   if (state.language) p.set("language", state.language);
   if (state.price) p.set("price", state.price);
   if (state.minRating) p.set("rating", String(state.minRating));
@@ -125,7 +129,7 @@ export function withFilter<K extends keyof CatalogUrlState>(state: CatalogUrlSta
 
 /** Filters other than the search text and sort (what "Clear filters" removes). */
 export function activeFilterCount(state: CatalogUrlState): number {
-  return [state.category, state.level, state.language, state.price, state.minRating, state.length].filter(Boolean).length;
+  return [state.category, state.level, state.educationLevel, state.language, state.price, state.minRating, state.length].filter(Boolean).length;
 }
 
 export function clearFilters(state: CatalogUrlState): CatalogUrlState {
@@ -138,6 +142,7 @@ export function toCatalogQuery(state: CatalogUrlState, currency?: string): Catal
   if (state.q) q.q = state.q;
   if (state.category) q.category = state.category;
   if (state.level) q.level = state.level;
+  if (state.educationLevel) q.educationLevel = state.educationLevel;
   if (state.language) q.language = state.language;
   if (state.price) q.price = state.price;
   if (state.minRating) q.minRating = state.minRating;

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronDown, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { flattenPages, nextCursor } from "@open-lms/api-client";
-import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel } from "@open-lms/types";
+import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, EDUCATION_LEVELS, EDUCATION_LEVEL_LABELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel, type EducationLevel } from "@open-lms/types";
 import {
   Button,
   DropdownMenu,
@@ -53,7 +53,7 @@ const PRICE_LABELS: Record<PriceFilter, string> = { free: "Free", paid: "Paid", 
 const LENGTH_LABELS: Record<CourseLength, string> = { short: "Under 2 hours", medium: "2 to 6 hours", long: "Over 6 hours" };
 const ratingLabel = (r: CatalogMinRating) => `${r.toFixed(1)} and up`;
 
-type FilterKey = "level" | "language" | "price" | "minRating" | "length";
+type FilterKey = "level" | "educationLevel" | "language" | "price" | "minRating" | "length";
 
 /** /courses: search, URL filters, facet counts and a keyset grid. */
 export function CatalogPage() {
@@ -134,8 +134,35 @@ export function CatalogPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-subtle-foreground" aria-hidden />
-          <Input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search by topic, skill or instructor" aria-label="Search courses" className="h-12 pl-11 text-[15px]" data-testid="catalog-search" />
+          <Input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cari topik pelajaran, jenjang, atau mentor..." aria-label="Cari modul" className="h-12 pl-11 text-[15px]" data-testid="catalog-search" />
         </form>
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter jenjang modul">
+          <button
+            type="button"
+            onClick={() => set("educationLevel", undefined)}
+            data-testid="catalog-level-all"
+            className={cn(
+              "rounded-full border px-3 py-1 text-[12.5px] font-medium transition-colors",
+              !state.educationLevel ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-muted",
+            )}
+          >
+            Semua Jenjang
+          </button>
+          {EDUCATION_LEVELS.map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => set("educationLevel", state.educationLevel === lvl ? undefined : lvl)}
+              data-testid={`catalog-level-${lvl}`}
+              className={cn(
+                "rounded-full border px-3 py-1 text-[12.5px] font-medium transition-colors",
+                state.educationLevel === lvl ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-muted",
+              )}
+            >
+              {EDUCATION_LEVEL_LABELS[lvl]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Sticky filter bar */}
@@ -338,6 +365,7 @@ function FilterMenu<V extends string>({ label, value, options, onChange, testId 
 /** The chosen filters (other than the category, which the tabs show) as words you can remove. */
 function ActiveFilters({ state, onClear }: { state: CatalogUrlState; onClear: (k: FilterKey) => void }) {
   const items: { key: FilterKey; label: string }[] = [];
+  if (state.educationLevel) items.push({ key: "educationLevel", label: `Jenjang: ${EDUCATION_LEVEL_LABELS[state.educationLevel]}` });
   if (state.level) items.push({ key: "level", label: levelLabel(state.level) });
   if (state.language) items.push({ key: "language", label: languageName(state.language) });
   if (state.price) items.push({ key: "price", label: PRICE_LABELS[state.price] });

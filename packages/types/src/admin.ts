@@ -10,7 +10,7 @@ import type {
 
 // ─── Access ─────────────────────────────────────────────────────────────────
 
-export const ADMIN_AREAS = ["overview", "courses", "learners", "grading", "orders", "plans", "coupons", "certificates", "moderation", "staff", "settings", "audit"] as const;
+export const ADMIN_AREAS = ["overview", "courses", "learners", "grading", "orders", "plans", "coupons", "certificates", "moderation", "mentoring", "opportunities", "kitbox", "staff", "settings", "audit"] as const;
 export type AdminArea = (typeof ADMIN_AREAS)[number];
 export type AdminPermissions = Record<AdminArea, boolean>;
 

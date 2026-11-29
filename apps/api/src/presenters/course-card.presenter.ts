@@ -13,7 +13,7 @@
  * The display currency (`displayCurrency`): `?currency=` when the academy sells in it,
  * else the viewer's preferred currency when it does, else the academy default.
  */
-import type { CourseCard, Money, UserSummary } from "@open-lms/types";
+import type { CourseCard, EducationLevel, Money, UserSummary } from "@open-lms/types";
 import type { Actor } from "../core/context";
 import { db, type Executor } from "../db/kysely";
 import { courseCardRepo, type CardRow } from "../repositories/course-card.repository";
@@ -97,6 +97,7 @@ export async function presentCardMap(rows: readonly CardRow[], ctx: CardContext,
       subtitle: r.subtitle,
       coverUrl: urlOf(covers, r.cover_upload_id, "thumb"),
       level: r.level,
+      educationLevels: (r.education_levels ?? []) as EducationLevel[],
       language: r.language,
       accessMode: r.access_mode,
       includedInSubscription: r.included_in_subscription,

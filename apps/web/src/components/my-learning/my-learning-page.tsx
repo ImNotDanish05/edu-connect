@@ -62,8 +62,9 @@ function MyLearning() {
   const eduCounts = useEduconnectCounts();
 
   const modulesActive = (summary.data?.inProgress ?? 0) + (summary.data?.completed ?? 0);
-  const mentorSessions = eduCounts.data?.mentorSessions ?? summary.data?.mentorSessions ?? 0;
-  const savedOpps = eduCounts.data?.savedOpportunities ?? summary.data?.savedOpportunities ?? 0;
+  const mentorSessions = summary.data?.mentorSessions ?? eduCounts.data?.mentorSessions ?? 0;
+  const savedOpps = summary.data?.savedOpportunities ?? eduCounts.data?.savedOpportunities ?? 0;
+  const quota = summary.data?.mentoringQuota ?? eduCounts.data?.mentoringQuota ?? null;
   const certs = summary.data?.certificates ?? 0;
 
   return (
@@ -98,6 +99,11 @@ function MyLearning() {
             <CalendarCheck className="size-4 text-emerald-600" aria-hidden />
           </div>
           <p className="mt-1.5 font-display text-[24px] font-semibold tabular-nums">{mentorSessions}</p>
+          {quota ? (
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+              Sisa {quota.remainingThisMonth}/{quota.monthlyLimit} kuota bulan ini
+            </p>
+          ) : null}
         </Link>
 
         <Link

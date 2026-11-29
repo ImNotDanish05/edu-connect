@@ -4,7 +4,7 @@
  * whole set of course ids of a response, so a page of twenty cards costs a fixed
  * handful of queries (no N+1), whatever the page size.
  */
-import type { AccessMode, CourseLevel } from "@open-lms/types";
+import type { AccessMode, CourseLevel, EducationLevel } from "@open-lms/types";
 import { db, type Executor } from "../db/kysely";
 
 /** The `courses` columns a card needs, selected from the alias `c`. */
@@ -15,6 +15,7 @@ export const CARD_COLUMNS = [
   "c.subtitle",
   "c.cover_upload_id",
   "c.level",
+  "c.education_levels",
   "c.language",
   "c.access_mode",
   "c.included_in_subscription",
@@ -34,6 +35,7 @@ export interface CardRow {
   subtitle: string | null;
   cover_upload_id: string | null;
   level: CourseLevel;
+  education_levels: EducationLevel[];
   language: string;
   access_mode: AccessMode;
   included_in_subscription: boolean;

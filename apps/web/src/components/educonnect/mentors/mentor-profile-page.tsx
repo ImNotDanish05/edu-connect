@@ -27,7 +27,8 @@ import { CompatibilityMeter } from "@/components/educonnect/common/compatibility
 import { LevelChips } from "@/components/educonnect/common/level-chips";
 import { VerifiedBadge } from "@/components/educonnect/common/verified-badge";
 import { Page } from "@/components/shell/layouts";
-import { useMentorDetail, useMentorSlots, useRequestSession } from "@/lib/educonnect/hooks";
+import { useAuth } from "@/lib/auth";
+import { useMentorDetail, useMentorSlots, useMentoringQuota, useRequestSession } from "@/lib/educonnect/hooks";
 import {
   WEEKDAY_NAMES_ID,
   formatMinuteOfDay,
@@ -38,13 +39,15 @@ import {
 
 const formatIdr = (amount: number) =>
   amount <= 0
-    ? "Gratis (Relawan)"
+    ? "Termasuk Paket (6×/bln)"
     : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 
 export function MentorProfilePage({ username }: { username: string }) {
   const router = useRouter();
+  const { status: authStatus } = useAuth();
   const mentorQuery = useMentorDetail(username);
   const slotsQuery = useMentorSlots(username);
+  const quotaQuery = useMentoringQuota();
   const requestMutation = useRequestSession();
 
   const [selectedSlot, setSelectedSlot] = useState<MentorSlot | null>(null);
@@ -90,6 +93,11 @@ export function MentorProfilePage({ username }: { username: string }) {
   }
 
   const handleOpenBooking = () => {
+    if (authStatus !== "signed-in") {
+      toast.info({ title: "Masuk ke akunmu terlebih dahulu untuk booking sesi mentor" });
+      router.push(`/login?next=${encodeURIComponent(`/mentors/${username}`)}`);
+      return;
+    }
     if (!selectedSlot) {
       toast.info({ title: "Pilih salah satu slot jadwal terlebih dahulu" });
       return;
@@ -147,6 +155,15 @@ export function MentorProfilePage({ username }: { username: string }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em]">{m.displayName}</h1>
                   {m.isVerified ? <VerifiedBadge /> : null}
+                  <span
+                    className={
+                      m.isUndipPartner
+                        ? "rounded-full bg-primary/10 px-2.5 py-0.5 text-[12px] font-semibold text-primary"
+                        : "rounded-full bg-muted px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground"
+                    }
+                  >
+                    {m.isUndipPartner ? "Mitra UNDIP · Online & Offline" : "Kampus Mitra · Online Saja"}
+                  </span>
                 </div>
                 <p className="text-[15px] text-muted-foreground">{m.headline}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[13.5px] text-muted-foreground">
@@ -305,6 +322,25 @@ export function MentorProfilePage({ username }: { username: string }) {
             </div>
           ) : null}
 
+          {quotaQuery.data ? (
+            <div
+              data-testid="mentoring-quota-pill"
+              className="rounded-lg border border-border bg-ground-2 px-3 py-2 text-[12.5px] text-muted-foreground"
+            >
+              <span className="font-semibold text-foreground">
+                Kuota Paket Bulan Ini: sisa {quotaQuery.data.remainingThisMonth} / {quotaQuery.data.monthlyLimit} sesi
+              </span>
+              {!quotaQuery.data.hasActivePlan ? (
+                <p className="mt-0.5 text-[11.5px]">
+                  Belum berlangganan aktif · mode demo tetap mengizinkan pengajuan sesi.{" "}
+                  <Link href="/plans" className="font-semibold text-link hover:underline">
+                    Lihat Paket Rp125rb/bln
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
           <Button
             className="w-full"
             size="lg"
@@ -316,7 +352,8 @@ export function MentorProfilePage({ username }: { username: string }) {
             <span>Ajukan Sesi Mentoring</span>
           </Button>
           <p className="text-center text-[11.5px] text-muted-foreground">
-            Mentor akan mengonfirmasi jadwal dan mengirimkan link Google Meet / Zoom / WhatsApp.
+            Mode aktif MVP: <strong>Online (Google Meet / Zoom)</strong>.
+            {m.isUndipPartner ? " Sesi tatap muka area UNDIP/Semarang dikoordinasikan langsung dengan mentor." : ""}
           </p>
         </aside>
       </div>
@@ -334,7 +371,7 @@ export function MentorProfilePage({ username }: { username: string }) {
               <Field
                 label="Topik Bahasan"
                 htmlFor="booking-topic"
-                hint="Contoh: Bedah Soal Akuntansi Dasar / Review Esai Beasiswa"
+                hint="Contoh: Bedah Soal Matematika SNBT / Review Esai Beasiswa"
               >
                 <Input
                   id="booking-topic"

@@ -86,8 +86,8 @@ export function ProfileSection() {
 
   const onSaveLearningProfile = async () => {
     const parsedYear = gradeYear.trim() ? Number(gradeYear) : null;
-    if (parsedYear !== null && (!Number.isInteger(parsedYear) || parsedYear < 1 || parsedYear > 14)) {
-      toast.error({ title: "Kelas / Semester harus antara 1 sampai 14" });
+    if (parsedYear !== null && (!Number.isInteger(parsedYear) || parsedYear < 1 || parsedYear > 12)) {
+      toast.error({ title: "Kelas harus antara 1 sampai 12" });
       return;
     }
     await saveStudentProfile.mutateAsync({
@@ -167,12 +167,12 @@ export function ProfileSection() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Kelas / Semester" htmlFor="gradeYear" hint="Kelas 1–12 atau Semester kuliah (1–14)" optional>
+            <Field label="Kelas" htmlFor="gradeYear" hint="Kelas 1–6 (SD), 7–9 (SMP), atau 10–12 (SMA/SMK)" optional>
               <Input
                 id="gradeYear"
                 type="number"
                 min={1}
-                max={14}
+                max={12}
                 value={gradeYear}
                 onChange={(e) => {
                   setGradeYear(e.target.value);
@@ -197,7 +197,7 @@ export function ProfileSection() {
           <Field
             label="Target Belajar"
             htmlFor="learningGoals"
-            hint="Sebutkan target spesifikmu (mis. Lolos SNBT Akuntansi FEB UNDIP, juara OSN Ekonomi)"
+            hint="Sebutkan target spesifikmu (mis. Lolos SNBT FEB UNDIP, juara OSN Ekonomi, naik kelas)"
             optional
           >
             <Textarea

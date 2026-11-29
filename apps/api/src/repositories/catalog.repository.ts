@@ -17,7 +17,7 @@
  * length use the stored totals (`rating_sum`, `rating_count`, `duration_seconds`) through
  * the rules in domain/catalog-filters.ts.
  */
-import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel } from "@open-lms/types";
+import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel, type EducationLevel } from "@open-lms/types";
 import { sql, type Expression, type RawBuilder, type SqlBool } from "kysely";
 import { db, type Executor } from "../db/kysely";
 import { lengthRange } from "../domain/catalog-filters";
@@ -31,6 +31,7 @@ export interface CatalogFilters {
   q?: string;
   category?: string;
   level?: CourseLevel;
+  educationLevel?: EducationLevel;
   language?: string;
   price?: PriceFilter;
   minRating?: CatalogMinRating;
@@ -66,6 +67,7 @@ function conditions(f: CatalogFilters, except?: Dimension): Expression<SqlBool> 
     conds.push(sql<SqlBool>`EXISTS (SELECT 1 FROM course_categories fcc JOIN categories fk ON fk.id = fcc.category_id WHERE fcc.course_id = c.id AND fk.slug = ${f.category})`);
   }
   if (f.level && except !== "level") conds.push(sql<SqlBool>`c.level = ${f.level}`);
+  if (f.educationLevel) conds.push(sql<SqlBool>`${f.educationLevel}::education_level = ANY(c.education_levels)`);
   if (f.language && except !== "language") conds.push(sql<SqlBool>`c.language = ${f.language}`);
   if (f.price && except !== "price") {
     if (f.price === "free") conds.push(sql<SqlBool>`c.access_mode = 'FREE'`);

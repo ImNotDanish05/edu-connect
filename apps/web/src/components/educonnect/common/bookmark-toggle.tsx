@@ -22,14 +22,23 @@ export function BookmarkToggle({
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggle.mutate(slugOrId, {
-      onSuccess: (res) => {
-        toast.success({
-          title: res.saved ? "Disimpan ke Peluang Tersimpan" : "Dihapus dari Peluang Tersimpan",
-          description: title,
-        });
+    toggle.mutate(
+      { slug: slugOrId, saved },
+      {
+        onSuccess: (res) => {
+          toast.success({
+            title: res.saved ? "Disimpan ke Peluang Tersimpan" : "Dihapus dari Peluang Tersimpan",
+            description: title,
+          });
+        },
+        onError: (err) => {
+          toast.error({
+            title: "Belum dapat menyimpan peluang",
+            description: err instanceof Error ? err.message : "Silakan masuk ke akunmu terlebih dahulu.",
+          });
+        },
       },
-    });
+    );
   };
 
   if (variant === "button") {

@@ -7,9 +7,11 @@ import {
   EDUCATION_LEVEL_LABELS,
   type EducationLevel,
   type InterestTag,
+  type MentorDeliveryMode,
+  type MentorDetail,
   type MentorSession,
 } from "@open-lms/types";
-import { Avatar, Button, Checkbox, Field, Input, Switch, Textarea, toast } from "@open-lms/ui";
+import { Avatar, Button, Checkbox, Field, Input, NativeSelect, Switch, Textarea, toast } from "@open-lms/ui";
 import { DataTable, type Column } from "@/components/admin/shell/data-table";
 import { DetailSection, DetailSheet, FactList } from "@/components/admin/shell/detail-sheet";
 import { FilterBar } from "@/components/admin/shell/filter-bar";
@@ -19,7 +21,6 @@ import { StatusBadge } from "@/components/educonnect/common/status-badge";
 import { VerifiedBadge } from "@/components/educonnect/common/verified-badge";
 import { useAdminMentors, useAdminUpsertMentor, useMySessions } from "@/lib/educonnect/hooks";
 import { formatWibDateTime } from "@/lib/educonnect/mentor-slots";
-import type { StoredMentor } from "@/lib/educonnect/mock-store";
 
 type Tab = "mentors" | "sessions";
 
@@ -27,56 +28,59 @@ export function AdminMentorsPage() {
   const [tab, setTab] = useState<Tab>("mentors");
   const [q, setQ] = useState("");
   const mentorsQuery = useAdminMentors();
-  const sessionsQuery = useMySessions("student", "ALL");
+  const sessionsQuery = useMySessions("mentor", "ALL");
   const upsertMentor = useAdminUpsertMentor();
 
-  const [selected, setSelected] = useState<StoredMentor | null>(null);
+  const [selected, setSelected] = useState<MentorDetail | null>(null);
   const [creating, setCreating] = useState(false);
 
   const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [headline, setHeadline] = useState("");
   const [institution, setInstitution] = useState("");
   const [major, setMajor] = useState("");
   const [bio, setBio] = useState("");
+  const [isUndipPartner, setIsUndipPartner] = useState(true);
+  const [deliveryMode, setDeliveryMode] = useState<MentorDeliveryMode>("HYBRID");
   const [specialtiesText, setSpecialtiesText] = useState("");
   const [interests, setInterests] = useState<InterestTag[]>(["matematika", "persiapan-snbt"]);
   const [levels, setLevels] = useState<EducationLevel[]>(["SMA"]);
-  const [price, setPrice] = useState("25000");
+  const [price, setPrice] = useState("0");
   const [minutes, setMinutes] = useState("60");
   const [isVerified, setIsVerified] = useState(true);
   const [isActive, setIsActive] = useState(true);
 
-  const openEditor = (m: StoredMentor | null) => {
+  const openEditor = (m: MentorDetail | null) => {
     if (m) {
       setSelected(m);
       setCreating(false);
-      setEmail(m.email);
-      setDisplayName(m.displayName);
+      setEmail("");
       setHeadline(m.headline);
       setInstitution(m.institution ?? "");
       setMajor(m.major ?? "");
       setBio(m.bio ?? "");
+      setIsUndipPartner(m.isUndipPartner);
+      setDeliveryMode(m.deliveryMode);
       setSpecialtiesText(m.specialties.join(", "));
       setInterests(m.interests);
       setLevels(m.educationLevels);
       setPrice(String(m.pricePerSession));
       setMinutes(String(m.sessionMinutes));
       setIsVerified(m.isVerified);
-      setIsActive(m.isActive);
+      setIsActive(m.isActive ?? true);
     } else {
       setSelected(null);
       setCreating(true);
-      setEmail("mentor.baru@students.undip.ac.id");
-      setDisplayName("");
+      setEmail("mentor.baru@example.com");
       setHeadline("");
       setInstitution("FEB Universitas Diponegoro (UNDIP)");
-      setMajor("S1 Akuntansi");
+      setMajor("S1 Ekonomi Pembangunan");
       setBio("");
-      setSpecialtiesText("Akuntansi SMA, Persiapan SNBT");
-      setInterests(["akuntansi", "persiapan-snbt"]);
+      setIsUndipPartner(true);
+      setDeliveryMode("HYBRID");
+      setSpecialtiesText("Ekonomi SMA, Persiapan SNBT");
+      setInterests(["ekonomi", "persiapan-snbt"]);
       setLevels(["SMA"]);
-      setPrice("25000");
+      setPrice("0");
       setMinutes("60");
       setIsVerified(true);
       setIsActive(true);
@@ -84,41 +88,48 @@ export function AdminMentorsPage() {
   };
 
   const handleSave = async () => {
-    if (!displayName.trim() || !headline.trim()) {
-      toast.error({ title: "Nama dan headline mentor wajib diisi" });
+    if (!headline.trim() || (!selected && !email.trim())) {
+      toast.error({ title: "Email akun dan headline mentor wajib diisi" });
       return;
     }
-    await upsertMentor.mutateAsync({
-      id: selected?.id,
-      email,
-      displayName,
-      headline,
-      institution,
-      major,
-      bio,
-      specialties: specialtiesText
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      interests,
-      educationLevels: levels,
-      pricePerSession: Number(price) || 0,
-      sessionMinutes: Number(minutes) || 60,
-      isVerified,
-      isActive,
-    });
-    toast.success({ title: selected ? "Profil mentor diperbarui" : "Mentor baru ditambahkan" });
-    setSelected(null);
-    setCreating(false);
+    const mins = Number(minutes);
+    const validMinutes = mins === 30 || mins === 45 || mins === 60 || mins === 90 ? mins : 60;
+    try {
+      await upsertMentor.mutateAsync({
+        id: selected?.id,
+        email: selected ? undefined : email.trim(),
+        headline: headline.trim(),
+        institution: institution.trim() || null,
+        major: major.trim() || null,
+        bio: bio.trim() || null,
+        isUndipPartner,
+        deliveryMode: isUndipPartner ? deliveryMode : "ONLINE",
+        specialties: specialtiesText
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        interests,
+        educationLevels: levels,
+        pricePerSession: Number(price) || 0,
+        sessionMinutes: validMinutes,
+        isVerified,
+        isActive,
+      });
+      toast.success({ title: selected ? "Profil mentor diperbarui" : "Mentor baru ditambahkan" });
+      setSelected(null);
+      setCreating(false);
+    } catch (err) {
+      toast.error({ title: "Gagal menyimpan mentor", description: err instanceof Error ? err.message : undefined });
+    }
   };
 
   const filteredMentors = (mentorsQuery.data ?? []).filter((m) => {
     const term = q.trim().toLowerCase();
     if (!term) return true;
-    return `${m.displayName} ${m.email} ${m.institution ?? ""} ${m.specialties.join(" ")}`.toLowerCase().includes(term);
+    return `${m.displayName} ${m.username} ${m.institution ?? ""} ${m.specialties.join(" ")}`.toLowerCase().includes(term);
   });
 
-  const mentorColumns: Column<StoredMentor>[] = [
+  const mentorColumns: Column<MentorDetail>[] = [
     {
       key: "name",
       header: "Mentor",
@@ -130,7 +141,9 @@ export function AdminMentorsPage() {
               <span>{m.displayName}</span>
               {m.isVerified ? <VerifiedBadge compact /> : null}
             </div>
-            <p className="text-[12px] text-muted-foreground">{m.institution || m.email}</p>
+            <p className="text-[12px] text-muted-foreground">
+              {m.institution || m.username} · {m.isUndipPartner ? "Mitra UNDIP" : "Online Only"}
+            </p>
           </div>
         </div>
       ),
@@ -251,7 +264,7 @@ export function AdminMentorsPage() {
           }
         }}
         title={creating ? "Tambah Profil Mentor Baru" : selected?.displayName}
-        description={creating ? "Buat profil mentor dari akun mahasiswa/alumni" : selected?.institution ?? selected?.email}
+        description={creating ? "Hubungkan profil mentor ke akun pengguna terdaftar via email" : selected?.institution ?? selected?.username}
         footer={
           <div className="flex justify-end gap-2">
             <Button
@@ -284,12 +297,11 @@ export function AdminMentorsPage() {
 
         <DetailSection title="Identitas & Universitas">
           <div className="space-y-3">
-            <Field label="Email Akun" htmlFor="adm-m-email">
-              <Input id="adm-m-email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </Field>
-            <Field label="Nama Tampilan" htmlFor="adm-m-name">
-              <Input id="adm-m-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            </Field>
+            {creating ? (
+              <Field label="Email Akun Pengguna" htmlFor="adm-m-email" hint="Akun harus sudah terdaftar di platform">
+                <Input id="adm-m-email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
+            ) : null}
             <Field label="Headline Singkat" htmlFor="adm-m-headline">
               <Input id="adm-m-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} />
             </Field>
@@ -301,6 +313,28 @@ export function AdminMentorsPage() {
                 <Input id="adm-m-major" value={major} onChange={(e) => setMajor(e.target.value)} />
               </Field>
             </div>
+            <label className="flex items-center justify-between gap-3 text-[13.5px]">
+              <span>Mitra Universitas Diponegoro (UNDIP)</span>
+              <Switch
+                checked={isUndipPartner}
+                onCheckedChange={(checked) => {
+                  setIsUndipPartner(checked);
+                  if (!checked) setDeliveryMode("ONLINE");
+                }}
+              />
+            </label>
+            <Field label="Mode Bimbingan" htmlFor="adm-m-mode">
+              <NativeSelect
+                id="adm-m-mode"
+                value={isUndipPartner ? deliveryMode : "ONLINE"}
+                disabled={!isUndipPartner}
+                onChange={(e) => setDeliveryMode(e.target.value as MentorDeliveryMode)}
+              >
+                <option value="HYBRID">Online &amp; Offline (HYBRID)</option>
+                <option value="ONLINE">Online Saja (ONLINE)</option>
+                <option value="OFFLINE">Offline Saja (OFFLINE)</option>
+              </NativeSelect>
+            </Field>
             <Field label="Bio Mentor" htmlFor="adm-m-bio">
               <Textarea id="adm-m-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
             </Field>

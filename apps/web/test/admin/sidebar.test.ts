@@ -8,7 +8,7 @@ import { resolveRange } from "@/components/admin/ops/overview";
 // The same table the API serves (apps/api/src/domain/admin-permissions.ts).
 const AREAS: Record<Exclude<UserRole, "LEARNER">, AdminArea[]> = {
   ADMIN: [...ADMIN_AREAS],
-  SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation"],
+  SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation", "mentoring", "opportunities", "kitbox"],
   FINANCE: ["overview", "orders", "plans", "coupons"],
   INSTRUCTOR: ["overview", "courses", "grading"],
 };

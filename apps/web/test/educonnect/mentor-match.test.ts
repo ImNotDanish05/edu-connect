@@ -3,9 +3,9 @@ import { computeCompatibility } from "@/lib/educonnect/mentor-match";
 
 describe("mentor compatibility score (Feature 1.3)", () => {
   const mentor = {
-    educationLevels: ["SMA" as const, "KULIAH" as const],
-    interests: ["akuntansi" as const, "ekonomi" as const, "persiapan-snbt" as const],
-    specialties: ["Akuntansi Menengah", "Persiapan SNBT"],
+    educationLevels: ["SMA" as const],
+    interests: ["ekonomi" as const, "persiapan-snbt" as const, "matematika" as const],
+    specialties: ["Ekonomi SMA", "Persiapan SNBT"],
     isVerified: true,
   };
 
@@ -23,8 +23,8 @@ describe("mentor compatibility score (Feature 1.3)", () => {
       {
         educationLevel: "SMA",
         gradeYear: 11,
-        interests: ["akuntansi", "ekonomi", "persiapan-snbt"],
-        learningGoals: "Lolos SNBT Akuntansi FEB UNDIP",
+        interests: ["ekonomi", "persiapan-snbt", "matematika"],
+        learningGoals: "Lolos SNBT Ekonomi FEB UNDIP",
       },
       mentor,
     );
@@ -44,7 +44,7 @@ describe("mentor compatibility score (Feature 1.3)", () => {
       {
         educationLevel: "SD",
         gradeYear: 5,
-        interests: ["akuntansi", "biologi", "fisika"],
+        interests: ["ekonomi", "biologi", "fisika"],
         learningGoals: null,
       },
       { ...mentor, isVerified: false },

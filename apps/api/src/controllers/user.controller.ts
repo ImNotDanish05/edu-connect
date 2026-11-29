@@ -1,5 +1,5 @@
 /** /api/users: your account, sessions, export and deletion. Thin: parse, call the service, respond. */
-import { EMAIL_CATEGORIES } from "@open-lms/types";
+import { EDUCATION_LEVELS, EMAIL_CATEGORIES, INTEREST_TAGS } from "@open-lms/types";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { id, idParam, parse, text } from "../core/validate";
@@ -20,6 +20,10 @@ const accountPatch = z
     preferredCurrency: z.string().regex(/^[A-Z]{3}$/).nullable(),
     emailPreferences: categorySwitches,
     pushPreferences: categorySwitches,
+    educationLevel: z.enum(EDUCATION_LEVELS).nullable(),
+    gradeYear: z.number().int().min(1).max(12).nullable(),
+    interests: z.array(z.enum(INTEREST_TAGS)).max(10),
+    learningGoals: z.string().trim().max(500).nullable(),
   })
   .partial()
   .strict();

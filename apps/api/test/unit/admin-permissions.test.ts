@@ -14,7 +14,7 @@ describe("admin areas by role", () => {
 
   const only: Record<Exclude<UserRole, "ADMIN" | "LEARNER">, AdminArea[]> = {
     INSTRUCTOR: ["overview", "courses", "grading"],
-    SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation"],
+    SUPPORT: ["overview", "courses", "learners", "grading", "orders", "certificates", "moderation", "mentoring", "opportunities", "kitbox"],
     FINANCE: ["overview", "orders", "plans", "coupons"],
   };
   for (const [role, areas] of Object.entries(only) as [keyof typeof only, AdminArea[]][]) {

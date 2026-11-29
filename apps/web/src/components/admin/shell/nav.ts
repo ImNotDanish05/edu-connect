@@ -41,9 +41,9 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "EduConnect",
     items: [
-      { area: "moderation", href: "/admin/mentors", label: "Mentors", icon: Users },
-      { area: "moderation", href: "/admin/opportunities", label: "Opportunities", icon: Trophy },
-      { area: "moderation", href: "/admin/kitbox", label: "KitBox", icon: Gift },
+      { area: "mentoring", href: "/admin/mentors", label: "Mentors", icon: Users },
+      { area: "opportunities", href: "/admin/opportunities", label: "Opportunities", icon: Trophy },
+      { area: "kitbox", href: "/admin/kitbox", label: "KitBox", icon: Gift },
     ],
   },
   {

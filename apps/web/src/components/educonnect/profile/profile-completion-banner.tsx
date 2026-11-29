@@ -29,7 +29,7 @@ export function ProfileCompletionBanner({ className }: { className?: string }) {
               Lengkapi profil belajarmu agar rekomendasi & skor kecocokan mentor lebih akurat
             </p>
             <p className="mt-0.5 text-[13.5px] text-muted-foreground">
-              Pilih jenjang pendidikan (SD/SMP/SMA/Kuliah), minat bidang studi, dan target belajarmu.
+              Pilih jenjang pendidikan (SD, SMP, atau SMA / SMK), minat bidang studi, dan target belajarmu.
             </p>
           </div>
         </div>
@@ -55,7 +55,7 @@ export function ProfileCompletionBanner({ className }: { className?: string }) {
         </span>
         <span className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary">
           {EDUCATION_LEVEL_LABELS[profile.educationLevel!]}
-          {profile.gradeYear ? ` · Kelas/Sem ${profile.gradeYear}` : ""}
+          {profile.gradeYear ? ` · Kelas ${profile.gradeYear}` : ""}
         </span>
         {profile.interests.slice(0, 4).map((tag) => (
           <span key={tag} className="rounded-md border border-border bg-card px-2 py-0.5 text-[12px] text-muted-foreground">

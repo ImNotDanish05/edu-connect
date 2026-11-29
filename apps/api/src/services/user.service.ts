@@ -3,7 +3,7 @@
  * pages), the name printed on certificates, the preferred display currency, email
  * switches, and signed-in sessions. Public instructor pages are in catalog.service.ts.
  */
-import { EMAIL_CATEGORIES, type EmailCategory, type Me } from "@open-lms/types";
+import { EMAIL_CATEGORIES, type EducationLevel, type EmailCategory, type InterestTag, type Me } from "@open-lms/types";
 import type { Actor, RequestMeta } from "../core/context";
 import { requireActive } from "../core/context";
 import { badRequest, notFound } from "../core/errors";
@@ -33,6 +33,10 @@ export interface AccountPatch {
   preferredCurrency?: string | null;
   emailPreferences?: Partial<Record<EmailCategory, boolean>>;
   pushPreferences?: Partial<Record<EmailCategory, boolean>>;
+  educationLevel?: EducationLevel | null;
+  gradeYear?: number | null;
+  interests?: InterestTag[];
+  learningGoals?: string | null;
 }
 
 export async function updateMe(actor: Actor, patch: AccountPatch): Promise<Me> {
@@ -82,6 +86,10 @@ export async function updateMe(actor: Actor, patch: AccountPatch): Promise<Me> {
     ...(patch.preferredCurrency !== undefined ? { preferred_currency: patch.preferredCurrency } : {}),
     ...(prefs !== undefined ? { email_preferences: prefs } : {}),
     ...(push !== undefined ? { push_preferences: push } : {}),
+    ...(patch.educationLevel !== undefined ? { education_level: patch.educationLevel } : {}),
+    ...(patch.gradeYear !== undefined ? { grade_year: patch.gradeYear } : {}),
+    ...(patch.interests !== undefined ? { interests: [...new Set(patch.interests)].slice(0, 10) } : {}),
+    ...(patch.learningGoals !== undefined ? { learning_goals: patch.learningGoals?.trim() || null } : {}),
   });
   if (!row) throw notFound("User not found");
   return toMe(row);

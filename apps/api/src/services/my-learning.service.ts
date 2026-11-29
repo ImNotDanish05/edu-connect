@@ -7,16 +7,19 @@
  * (domain/entitlements.ts decideAccess), built here from batch-loaded facts so a page
  * of twenty courses does not cost twenty access checks.
  */
-import type { CourseCard, ItemKind, LearningEntry, LearningSummary, Page } from "@open-lms/types";
+import type { CourseCard, ItemKind, LearningEntry, LearningSummary, OpportunityCard, Page } from "@open-lms/types";
 import type { Actor } from "../core/context";
 import { resumeTarget } from "../domain/curriculum";
 import { decideAccess } from "../domain/entitlements";
 import { streak } from "../domain/progress";
 import { displayCurrency, presentCardMap, presentCards } from "../presenters/course-card.presenter";
+import { toOpportunityCard } from "../presenters/opportunity.presenter";
 import { courseCardRepo } from "../repositories/course-card.repository";
 import { decodeTime, timePage } from "../repositories/keyset";
 import { decodeActivity, encodeActivity, myLearningRepo } from "../repositories/my-learning.repository";
+import { opportunityRepo } from "../repositories/opportunity.repository";
 import { subscriptionFacts } from "./access.service";
+import { getMentoringQuota } from "./mentor-session.service";
 import { getSettings } from "./settings.service";
 
 export async function learning(actor: Actor, q: { status?: "in_progress" | "completed" | "all"; cursor?: string; limit?: number }): Promise<Page<LearningEntry>> {
@@ -93,8 +96,22 @@ function safeZone(zone: string): string {
 
 export async function summary(actor: Actor): Promise<LearningSummary> {
   const settings = await getSettings();
-  const [counts, minutes, activity] = await Promise.all([myLearningRepo.counts(actor.id), myLearningRepo.minutesThisWeek(actor.id), myLearningRepo.activityDays(actor.id, safeZone(settings.analytics.timezone))]);
-  return { ...counts, minutesThisWeek: minutes, streakDays: streak(activity.days, activity.today) };
+  const [counts, minutes, activity, mentoringQuota] = await Promise.all([
+    myLearningRepo.counts(actor.id),
+    myLearningRepo.minutesThisWeek(actor.id),
+    myLearningRepo.activityDays(actor.id, safeZone(settings.analytics.timezone)),
+    getMentoringQuota(actor.id),
+  ]);
+  return { ...counts, minutesThisWeek: minutes, streakDays: streak(activity.days, activity.today), mentoringQuota };
+}
+
+export async function savedOpportunities(actor: Actor, q: { cursor?: string; limit?: number }): Promise<Page<OpportunityCard>> {
+  const limit = q.limit ?? 20;
+  const page = timePage(await opportunityRepo.listSavedByUser(actor.id, decodeTime(q.cursor), limit), limit);
+  return {
+    items: page.items.map((r) => toOpportunityCard(r, true)),
+    nextCursor: page.nextCursor,
+  };
 }
 
 export async function saved(actor: Actor, q: { cursor?: string; limit?: number }): Promise<Page<CourseCard>> {

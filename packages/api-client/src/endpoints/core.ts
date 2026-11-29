@@ -1,5 +1,5 @@
 /** Auth, the academy meta, your account, uploads and notifications. */
-import type { AcademyMeta, AuthResult, EmailCategory, Me, Media, Notification, NotificationCounts, Page, PushDevice, PushPlatform } from "@open-lms/types";
+import type { AcademyMeta, AuthResult, EducationLevel, EmailCategory, InterestTag, Me, Media, Notification, NotificationCounts, Page, PushDevice, PushPlatform } from "@open-lms/types";
 import { uploadMedia, type UploadOptions } from "../upload";
 import { enc, type Helpers, type PageQuery } from "./helpers";
 
@@ -40,6 +40,10 @@ export interface AccountPatch {
   preferredCurrency?: string | null;
   emailPreferences?: Partial<Record<EmailCategory, boolean>>;
   pushPreferences?: Partial<Record<EmailCategory, boolean>>;
+  educationLevel?: EducationLevel | null;
+  gradeYear?: number | null;
+  interests?: InterestTag[];
+  learningGoals?: string | null;
 }
 
 export interface PushDeviceInput {

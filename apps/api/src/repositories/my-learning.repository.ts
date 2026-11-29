@@ -107,15 +107,23 @@ export class MyLearningRepository {
     return exec.selectFrom("certificates").select(["course_id", "serial"]).where("user_id", "=", userId).where("course_id", "in", [...new Set(courseIds)]).where("revoked_at", "is", null).execute();
   }
 
-  async counts(userId: string, exec: Executor = db): Promise<{ inProgress: number; completed: number; certificates: number }> {
-    const r = await sql<{ in_progress: number; completed: number; certificates: number }>`
+  async counts(userId: string, exec: Executor = db): Promise<{ inProgress: number; completed: number; certificates: number; mentorSessions: number; savedOpportunities: number }> {
+    const r = await sql<{ in_progress: number; completed: number; certificates: number; mentor_sessions: number; saved_opportunities: number }>`
       SELECT count(*) FILTER (WHERE e.completed_at IS NULL)::int AS in_progress,
              count(*) FILTER (WHERE e.completed_at IS NOT NULL)::int AS completed,
-             (SELECT count(*)::int FROM certificates WHERE user_id = ${userId} AND revoked_at IS NULL) AS certificates
+             (SELECT count(*)::int FROM certificates WHERE user_id = ${userId} AND revoked_at IS NULL) AS certificates,
+             (SELECT count(*)::int FROM mentor_sessions WHERE student_id = ${userId} AND status IN ('CONFIRMED', 'COMPLETED')) AS mentor_sessions,
+             (SELECT count(*)::int FROM saved_opportunities so JOIN opportunities o ON o.id = so.opportunity_id WHERE so.user_id = ${userId} AND o.status = 'PUBLISHED') AS saved_opportunities
         FROM enrollments e
        WHERE e.user_id = ${userId}`.execute(exec);
     const row = r.rows[0];
-    return { inProgress: row?.in_progress ?? 0, completed: row?.completed ?? 0, certificates: row?.certificates ?? 0 };
+    return {
+      inProgress: row?.in_progress ?? 0,
+      completed: row?.completed ?? 0,
+      certificates: row?.certificates ?? 0,
+      mentorSessions: row?.mentor_sessions ?? 0,
+      savedOpportunities: row?.saved_opportunities ?? 0,
+    };
   }
 
   /**

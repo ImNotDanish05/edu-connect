@@ -9,12 +9,13 @@ import { authoringEndpoints } from "./authoring";
 import { catalogEndpoints } from "./catalog";
 import { commerceEndpoints } from "./commerce";
 import { coreEndpoints } from "./core";
+import { educonnectEndpoints } from "./educonnect";
 import { helpers } from "./helpers";
 import { learningEndpoints } from "./learning";
 
 export function createEndpoints(http: HttpClient) {
   const h = helpers(http);
-  return { ...coreEndpoints(h), ...catalogEndpoints(h), ...learningEndpoints(h), ...commerceEndpoints(h), ...adminEndpoints(h), ...assessmentEndpoints(h), ...authoringEndpoints(h) };
+  return { ...coreEndpoints(h), ...catalogEndpoints(h), ...learningEndpoints(h), ...commerceEndpoints(h), ...adminEndpoints(h), ...assessmentEndpoints(h), ...authoringEndpoints(h), ...educonnectEndpoints(h) };
 }
 
 export type Endpoints = ReturnType<typeof createEndpoints>;
@@ -26,3 +27,4 @@ export * from "./commerce";
 export * from "./admin";
 export * from "./assessments";
 export * from "./authoring";
+export * from "./educonnect";

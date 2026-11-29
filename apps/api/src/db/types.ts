@@ -7,6 +7,14 @@ import type { ColumnType } from "kysely";
 
 export type AccessMode = "FREE" | "PAID" | "SUBSCRIPTION_ONLY";
 
+export type ArrayType<T> = ArrayTypeImpl<T> extends (infer U)[]
+  ? U[]
+  : ArrayTypeImpl<T>;
+
+export type ArrayTypeImpl<T> = T extends ColumnType<infer S, infer I, infer U>
+  ? ColumnType<S[], I[], U[]>
+  : T[];
+
 export type AttemptStatus = "EXPIRED" | "IN_PROGRESS" | "SUBMITTED";
 
 export type AuthTokenType = "RESET_PASSWORD" | "VERIFY_EMAIL";
@@ -26,6 +34,8 @@ export type CourseLevel = "ADVANCED" | "ALL_LEVELS" | "BEGINNER" | "INTERMEDIATE
 export type CourseStaffRole = "EDITOR" | "GRADER" | "OWNER";
 
 export type CourseStatus = "ARCHIVED" | "DRAFT" | "PUBLISHED";
+
+export type EducationLevel = "SD" | "SMA" | "SMP";
 
 export type EnrollmentSource = "BUNDLE" | "FREE" | "GRANT" | "PURCHASE" | "SUBSCRIPTION";
 
@@ -57,7 +67,15 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type LectureKind = "ARTICLE" | "PDF" | "VIDEO";
 
+export type MentorDeliveryMode = "HYBRID" | "OFFLINE" | "ONLINE";
+
+export type MentorSessionStatus = "CANCELED" | "COMPLETED" | "CONFIRMED" | "DECLINED" | "PENDING";
+
 export type NotificationType = "CERTIFICATE_ISSUED" | "COURSE_UPDATED" | "ENROLLMENT_GRANTED" | "ENROLLMENT_REVOKED" | "ORDER_FAILED" | "ORDER_PAID" | "QA_ACCEPTED" | "QA_REPLY" | "REFUND_ISSUED" | "REVIEW_REPLY" | "SUBMISSION_REVIEWED" | "SUBSCRIPTION_CANCELED" | "SUBSCRIPTION_PAYMENT_FAILED" | "SUBSCRIPTION_RENEWED";
+
+export type OpportunityKind = "COMPETITION" | "SCHOLARSHIP";
+
+export type OpportunityStatus = "ARCHIVED" | "DRAFT" | "PUBLISHED";
 
 export type OrderKind = "ONE_TIME" | "SUBSCRIPTION";
 
@@ -264,6 +282,7 @@ export interface Courses {
   created_by: string | null;
   description: Generated<string>;
   duration_seconds: Generated<number>;
+  education_levels: Generated<ArrayType<EducationLevel>>;
   enrollment_count: Generated<number>;
   featured: Generated<boolean>;
   id: string;
@@ -409,6 +428,59 @@ export interface MediaUploads {
   width: number | null;
 }
 
+export interface MentorAvailability {
+  end_minute: number;
+  id: string;
+  mentor_id: string;
+  start_minute: number;
+  weekday: number;
+}
+
+export interface MentorProfiles {
+  bio: string | null;
+  created_at: Generated<Timestamp>;
+  delivery_mode: Generated<MentorDeliveryMode>;
+  education_levels: Generated<ArrayType<EducationLevel>>;
+  headline: string;
+  id: string;
+  institution: string | null;
+  interests: Generated<string[]>;
+  is_active: Generated<boolean>;
+  is_undip_partner: Generated<boolean>;
+  is_verified: Generated<boolean>;
+  major: string | null;
+  price_per_session: Generated<number>;
+  session_minutes: Generated<number>;
+  sessions_completed: Generated<number>;
+  specialties: Generated<string[]>;
+  updated_at: Generated<Timestamp>;
+  user_id: string;
+  verified_at: Timestamp | null;
+  verified_by: string | null;
+}
+
+export interface MentorSessions {
+  cancel_reason: string | null;
+  canceled_at: Timestamp | null;
+  canceled_by: string | null;
+  compatibility_score: number | null;
+  completed_at: Timestamp | null;
+  created_at: Generated<Timestamp>;
+  delivery_mode: Generated<MentorDeliveryMode>;
+  duration_minutes: number;
+  id: string;
+  location_note: string | null;
+  meeting_url: string | null;
+  mentor_id: string;
+  message: string | null;
+  responded_at: Timestamp | null;
+  scheduled_at: Timestamp;
+  status: Generated<MentorSessionStatus>;
+  student_id: string;
+  topic: string;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface Notes {
   at_seconds: number | null;
   body: string;
@@ -444,6 +516,33 @@ export interface OfflineDownloads {
   item_id: string;
   revoked_at: Timestamp | null;
   user_id: string;
+}
+
+export interface Opportunities {
+  benefits: Generated<string[]>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deadline_at: Timestamp;
+  description: string;
+  education_levels: Generated<ArrayType<EducationLevel>>;
+  id: string;
+  is_verified: Generated<boolean>;
+  kind: OpportunityKind;
+  location: string | null;
+  opens_at: Timestamp | null;
+  organizer: string;
+  registration_url: string;
+  requirements: Generated<string[]>;
+  save_count: Generated<number>;
+  slug: string;
+  source_url: string | null;
+  status: Generated<OpportunityStatus>;
+  summary: string;
+  tags: Generated<string[]>;
+  title: string;
+  updated_at: Generated<Timestamp>;
+  verified_at: Timestamp | null;
+  verified_by: string | null;
 }
 
 export interface OrderItems {
@@ -506,6 +605,7 @@ export interface Plans {
   description: Generated<string>;
   features: Generated<string[]>;
   id: string;
+  monthly_mentor_sessions: Generated<number>;
   name: string;
   position: Generated<number>;
   slug: string;
@@ -669,6 +769,18 @@ export interface SavedCourses {
   user_id: string;
 }
 
+export interface SavedOpportunities {
+  created_at: Generated<Timestamp>;
+  opportunity_id: string;
+  user_id: string;
+}
+
+export interface SchemaMigrations {
+  applied_at: Generated<Timestamp>;
+  checksum: string;
+  name: string;
+}
+
 export interface Sessions {
   created_at: Generated<Timestamp>;
   expires_at: Timestamp;
@@ -731,12 +843,16 @@ export interface Users {
   created_at: Generated<Timestamp>;
   deletion_requested_at: Timestamp | null;
   display_name: string;
+  education_level: EducationLevel | null;
   email: string;
   email_preferences: Generated<Json>;
   email_verified_at: Timestamp | null;
+  grade_year: number | null;
   headline: string | null;
   id: string;
+  interests: Generated<string[]>;
   last_seen_at: Timestamp | null;
+  learning_goals: string | null;
   password_hash: string;
   preferred_currency: string | null;
   push_preferences: Generated<Json>;
@@ -778,9 +894,13 @@ export interface DB {
   lecture_resources: LectureResources;
   lectures: Lectures;
   media_uploads: MediaUploads;
+  mentor_availability: MentorAvailability;
+  mentor_profiles: MentorProfiles;
+  mentor_sessions: MentorSessions;
   notes: Notes;
   notifications: Notifications;
   offline_downloads: OfflineDownloads;
+  opportunities: Opportunities;
   order_items: OrderItems;
   orders: Orders;
   payment_events: PaymentEvents;
@@ -797,6 +917,8 @@ export interface DB {
   reports: Reports;
   reviews: Reviews;
   saved_courses: SavedCourses;
+  saved_opportunities: SavedOpportunities;
+  schema_migrations: SchemaMigrations;
   sessions: Sessions;
   settings: Settings;
   submission_files: SubmissionFiles;

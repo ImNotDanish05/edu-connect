@@ -1,4 +1,5 @@
 /** Catalog, curriculum, the classroom, assessments, certificates and community. Re-exported from index.ts. */
+import type { EducationLevel, MentoringQuota } from "./educonnect";
 import type { ContentStatus, Media, Money, UserSummary } from "./index";
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ export interface CourseCard {
   subtitle: string | null;
   coverUrl: string | null;
   level: CourseLevel;
+  educationLevels?: EducationLevel[];
   language: string;
   accessMode: AccessMode;
   includedInSubscription: boolean;
@@ -312,6 +314,7 @@ export interface LearningSummary {
   /** EduConnect Feature 1.6 stats (optional while backend migration is pending). */
   mentorSessions?: number;
   savedOpportunities?: number;
+  mentoringQuota?: MentoringQuota;
 }
 
 // ─── Quizzes ────────────────────────────────────────────────────────────────

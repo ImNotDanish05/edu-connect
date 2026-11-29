@@ -9,7 +9,9 @@ import { router as adminCommerce } from "./admin-commerce.routes";
 import { router as adminCourses } from "./admin-courses.routes";
 import { router as adminEvs } from "./admin-evs.routes";
 import { router as adminGrading } from "./admin-grading.routes";
+import { router as adminMentoring } from "./admin-mentoring.routes";
 import { router as adminModeration } from "./admin-moderation.routes";
+import { router as adminOpportunities } from "./admin-opportunities.routes";
 import { router as admin } from "./admin.routes";
 import { router as assessments } from "./assessments.routes";
 import { router as auth } from "./auth.routes";
@@ -21,9 +23,12 @@ import { router as community } from "./community.routes";
 import { router as evsWebhook } from "./evs-webhook.routes";
 import { router as learn } from "./learn.routes";
 import { router as media } from "./media.routes";
+import { router as mentoring } from "./mentoring.routes";
+import { router as mentors } from "./mentors.routes";
 import { router as meta } from "./meta.routes";
 import { router as my } from "./my.routes";
 import { router as notifications } from "./notifications.routes";
+import { router as opportunities } from "./opportunities.routes";
 import { router as users } from "./users.routes";
 import { router as webhooks } from "./webhooks.routes";
 
@@ -41,12 +46,17 @@ export const MOUNTS = [
   ["/api/community", community],
   ["/api/checkout", checkout],
   ["/api/billing", billing],
+  ["/api/mentors", mentors],
+  ["/api/mentoring", mentoring],
+  ["/api/opportunities", opportunities],
   ["/api/admin/courses", adminCourses],
   ["/api/admin/catalog", adminCatalog],
   ["/api/admin/evs", adminEvs],
   ["/api/admin/grading", adminGrading],
   ["/api/admin/moderation", adminModeration],
   ["/api/admin/commerce", adminCommerce],
+  ["/api/admin/mentoring", adminMentoring],
+  ["/api/admin/opportunities", adminOpportunities],
   ["/api/admin", admin],
 ] as const;
 
