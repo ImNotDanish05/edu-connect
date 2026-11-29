@@ -8,6 +8,7 @@ Panduan ringkas dan *to-the-point* untuk menjalankan sistem di folder `edu-conne
 Menjalankan service latar belakang saja di Docker (PostgreSQL, Redis, Mailpit, Mock Payment/Video, dan auto-migrasi DB), **tanpa** menjalankan container web & api.
 
 ```bash
+cd edu-connect
 make dev-up
 ```
 
@@ -29,6 +30,7 @@ Setelah `make dev-up` selesai, jalankan server kodingan di terminal laptop (agar
 Menjalankan **seluruh sistem** di dalam Docker (termasuk container web & api). Cocok untuk simulasi lingkungan produksi, tapi tidak disarankan saat aktif mengedit kode frontend karena tidak ada hot-reload instan.
 
 ```bash
+cd edu-connect
 make up
 ```
 
@@ -38,6 +40,7 @@ make up
 Mematikan semua container Docker **dan menghapus volume database** (`-v`). Seluruh data testing/akun akan terhapus bersih dan ter-reset dari 0 saat dijalankan kembali.
 
 ```bash
+cd edu-connect
 make down
 ```
 

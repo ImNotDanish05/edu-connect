@@ -1,5 +1,15 @@
 # Euron Open LMS: developer entry points. `make` lists every target.
+ifeq ($(OS),Windows_NT)
+ifndef MSYSTEM
+IS_WINDOWS_CMD := 1
+endif
+endif
+
+ifdef IS_WINDOWS_CMD
+SHELL := cmd.exe
+else
 SHELL := /usr/bin/env bash
+endif
 .DEFAULT_GOAL := help
 
 COMPOSE_DIR := deploy/compose
@@ -10,8 +20,11 @@ TF_IMAGE    := hashicorp/terraform:1.16.6
 TFLINT      := docker run --rm -v $(CURDIR)/infra/terraform:/data -v open-lms-tflint:/plugins -e TFLINT_PLUGIN_DIR=/plugins -w /data ghcr.io/terraform-linters/tflint:v0.64.0
 TF_ENVS     := local-floci aws-dev aws-prod
 # Use a local terraform when installed, otherwise the pinned container.
+# Skip eager POSIX shell checks on native Windows cmd.exe/PowerShell so targets like dev-up-windows run cleanly.
+ifndef IS_WINDOWS_CMD
 TF          := $(shell command -v terraform >/dev/null 2>&1 && echo terraform || echo docker run --rm -v $(CURDIR)/infra/terraform:/infra -w /infra $(TF_IMAGE))
 TF_ROOT     := $(shell command -v terraform >/dev/null 2>&1 && echo infra/terraform || echo /infra)
+endif
 ENV         ?= aws-dev
 TAG         ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo dev)
 PG_PORT     := $${LMS_PG_PORT:-5492}
@@ -19,7 +32,7 @@ REDIS_PORT  := $${LMS_REDIS_PORT:-6429}
 TEST_DB     ?= postgres://lms:lms@localhost:$(PG_PORT)/lms_test
 TEST_REDIS  ?= redis://localhost:$(REDIS_PORT)/1
 
-.PHONY: help env up legacy-up dev-up up-aws down logs ps demo admin test test-integration test-matrix e2e lint typecheck build openapi \
+.PHONY: help env env-windows up legacy-up dev-up dev-up-windows up-aws down logs ps demo admin test test-integration test-matrix e2e lint typecheck build openapi \
         sanitize tf-fmt tf-validate tf-lint tf-security aws-plan aws-deploy aws-migrate aws-admin clean
 
 help: ## Show this help
@@ -29,6 +42,9 @@ help: ## Show this help
 
 env: ## Generate deploy/compose/.env with random local-only secrets
 	@scripts/gen-local-env.sh
+
+env-windows: ## Generate deploy/compose/.env with random local-only secrets on Windows
+	@node scripts/gen-local-env.mjs
 
 dev-up: env ## Start background services only (Postgres, Redis, Mailpit, Stubs) for hybrid local development
 	$(FLOCI) up -d postgres redis mailpit stubs floci terraform migrate
@@ -42,6 +58,10 @@ dev-up: env ## Start background services only (Postgres, Redis, Mailpit, Stubs) 
 	@echo "  Next (run on host terminal):"
 	@echo "    pnpm --filter @open-lms/api dev   (port $${LMS_API_PORT:-5026})"
 	@echo "    pnpm --filter @open-lms/web dev   (port $${LMS_WEB_PORT:-3530})"
+
+dev-up-windows: env-windows ## Start background services only on Windows (cmd.exe / PowerShell) for hybrid local development
+	$(FLOCI) up -d postgres redis mailpit stubs floci terraform migrate
+	@node -e "const p=(k,d)=>process.env[k]||d; console.log('\n  database localhost:' + p('LMS_PG_PORT',5492) + '  (Postgres)\n  redis    localhost:' + p('LMS_REDIS_PORT',6429) + '\n  mail     http://localhost:' + p('LMS_MAILPIT_PORT',8046) + '\n  s3/ses   http://localhost:' + p('LMS_FLOCI_PORT',4597) + '  (Floci)\n  stubs    http://localhost:' + p('LMS_STUB_PORT',5119) + '\n\n  Next (run on host terminal):\n    pnpm --filter @open-lms/api dev   (port ' + p('LMS_API_PORT',5026) + ')\n    pnpm --filter @open-lms/web dev   (port ' + p('LMS_WEB_PORT',3530) + ')');"
 
 up: env ## Start standalone stack (Postgres, Redis, Mailpit, Stubs, API, Web, Worker) without Terraform/Floci
 	$(COMPOSE) up -d --build
