@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { isApiError } from "@open-lms/api-client";
 import type { ItemContent } from "@open-lms/types";
-import { Button, EmptyState, Skeleton } from "@open-lms/ui";
+import { Button, EmptyState, Skeleton, Tooltip, toast } from "@open-lms/ui";
 import { UnderlineTabs } from "@/components/common/underline-tabs";
 import { ErrorState } from "@/components/common/states";
 import { courseHref } from "@/components/course/course-card";
 import { api } from "@/lib/api";
 import { findItem, itemKindLabel, neighbours } from "@/lib/classroom/curriculum";
 import { formatDuration } from "@/lib/duration";
+import { errorMessage } from "@/lib/errors";
 import { qk } from "@/lib/query-keys";
 import { AssignmentPanel } from "./assignment-panel";
 import { learnHref, useClassroom } from "./classroom-context";
@@ -23,6 +24,7 @@ import { OverviewPanel } from "./overview-panel";
 import { QaPanel } from "./qa-panel";
 import { QuizRunner } from "./quiz-runner";
 import { ResourcesPanel } from "./resources-panel";
+import { useApplyProgress } from "./use-progress";
 
 type Tab = "overview" | "notes" | "qa" | "resources";
 
@@ -60,8 +62,23 @@ function ItemLoaded({ content }: { content: ItemContent }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const item = content.item;
+  const apply = useApplyProgress();
   const { prev, next } = neighbours(classroom, item.id);
   const isLecture = content.kind === "LECTURE";
+  const nextNeedsComplete = classroom.role === "LEARNER" && isLecture && !content.progress.completed && !!next;
+  const nextBlocked = classroom.role === "LEARNER" && !isLecture && !content.progress.completed && !!next;
+  const nextBlockedReason =
+    content.kind === "QUIZ"
+      ? "Lulus kuis terlebih dahulu untuk membuka materi berikutnya"
+      : "Selesaikan tugas terlebih dahulu untuk membuka materi berikutnya";
+  const completeAndNext = useMutation({
+    mutationFn: () => api().learn.complete(item.id),
+    onSuccess: (r) => {
+      apply(item.id, r);
+      if (next) router.push(learnHref(slug, next.id));
+    },
+    onError: (e) => toast.error({ title: errorMessage(e) }),
+  });
   const tabs: { value: Tab; label: string; count?: number | null }[] = [
     { value: "overview", label: "Overview" },
     { value: "notes", label: "Notes" },
@@ -118,17 +135,40 @@ function ItemLoaded({ content }: { content: ItemContent }) {
               </span>
             )}
           </Button>
-          <Button asChild={!!next} variant="outline" size="sm" disabled={!next} aria-keyshortcuts="Alt+ArrowRight" title="Next (Alt + Right)">
-            {next ? (
-              <Link href={learnHref(slug, next.id)} data-testid="classroom-next">
-                Next <ChevronRight />
-              </Link>
-            ) : (
-              <span>
-                Next <ChevronRight />
+          {nextBlocked ? (
+            <Tooltip content={nextBlockedReason} side="top" delay={150}>
+              <span className="inline-flex">
+                <Button variant="outline" size="sm" disabled title={nextBlockedReason} data-testid="classroom-next-locked">
+                  Next <ChevronRight />
+                </Button>
               </span>
-            )}
-          </Button>
+            </Tooltip>
+          ) : nextNeedsComplete ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              loading={completeAndNext.isPending}
+              onClick={() => completeAndNext.mutate()}
+              aria-keyshortcuts="Alt+ArrowRight"
+              title="Selesaikan materi & lanjut (Alt + Right)"
+              data-testid="classroom-next"
+            >
+              Next <ChevronRight />
+            </Button>
+          ) : (
+            <Button asChild={!!next} variant="outline" size="sm" disabled={!next} aria-keyshortcuts="Alt+ArrowRight" title="Next (Alt + Right)">
+              {next ? (
+                <Link href={learnHref(slug, next.id)} data-testid="classroom-next">
+                  Next <ChevronRight />
+                </Link>
+              ) : (
+                <span>
+                  Next <ChevronRight />
+                </span>
+              )}
+            </Button>
+          )}
         </div>
       </div>
 

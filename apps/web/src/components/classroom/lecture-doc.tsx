@@ -17,7 +17,7 @@ export function formatBytes(n: number | null | undefined): string | null {
   return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 }
 
-/** "Mark as done" for articles and PDFs; a quiet completed line once it is. */
+/** "Mark as done" for lectures (videos, articles, and PDFs); a quiet completed line once it is. */
 export function MarkDone({ content }: { content: LectureContent }) {
   const { classroom } = useClassroom();
   const apply = useApplyProgress();

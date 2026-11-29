@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { qk } from "@/lib/query-keys";
 import { learnHref, useClassroom } from "./classroom-context";
+import { MarkDone } from "./lecture-doc";
 import { useApplyProgress } from "./use-progress";
 
 type LectureContent = Extract<ItemContent, { kind: "LECTURE" }>;
@@ -113,20 +114,23 @@ export function LectureVideo({ content, lecture, nextItem }: { content: LectureC
           />
         ) : null}
       </VideoPlayer>
-      {nextItem ? (
-        <label className="mt-2 flex w-fit items-center gap-2 text-[12.5px] text-muted-foreground">
-          <Switch
-            checked={autoplay}
-            onCheckedChange={(v: boolean) => {
-              setAutoplay(v);
-              writeAutoplay(v);
-            }}
-            aria-label="Autoplay the next lesson"
-            data-testid="classroom-autoplay"
-          />
-          Autoplay next lesson
-        </label>
-      ) : null}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <MarkDone content={content} />
+        {nextItem ? (
+          <label className="flex w-fit items-center gap-2 text-[12.5px] text-muted-foreground">
+            <Switch
+              checked={autoplay}
+              onCheckedChange={(v: boolean) => {
+                setAutoplay(v);
+                writeAutoplay(v);
+              }}
+              aria-label="Autoplay the next lesson"
+              data-testid="classroom-autoplay"
+            />
+            Autoplay next lesson
+          </label>
+        ) : null}
+      </div>
     </div>
   );
 }

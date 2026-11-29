@@ -180,10 +180,10 @@ export async function beat(actor: Actor, itemId: string, input: ProgressBeat): P
   });
 }
 
-/** "Mark as done" for articles and PDFs (quizzes, assignments and videos complete themselves). */
+/** "Mark as done" for lectures (videos, articles and PDFs; quizzes and assignments complete themselves). */
 export async function complete(actor: Actor, itemId: string): Promise<ProgressResult> {
   const { granted, enrollmentId, lectureKind } = await writableItem(actor, itemId);
-  if (lectureKind !== "ARTICLE" && lectureKind !== "PDF") throw conflict("This item completes by itself", "ITEM_COMPLETES_ITSELF");
+  if (!lectureKind) throw conflict("This item completes by itself", "ITEM_COMPLETES_ITSELF");
   return withTransaction(async (trx, fx) => {
     await classroomRepo.lockEnrollment(enrollmentId, trx);
     const done = await markItemComplete({ userId: actor.id, courseId: granted.course.id, itemId }, trx, fx);

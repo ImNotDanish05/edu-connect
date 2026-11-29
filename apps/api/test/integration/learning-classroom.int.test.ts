@@ -169,8 +169,7 @@ describe("learning: progress", () => {
     const e = await enrollmentOf(ada.id, course.id);
     expect(e).toMatchObject({ last_item_id: video, completed_items: 1, progress_percent: 50 });
 
-    // Articles complete by "Mark as done"; videos do not.
-    expect((await as(ada).post(`/api/learn/items/${video}/complete`).expect(409)).body.code).toBe("ITEM_COMPLETES_ITSELF");
+    // Lectures (including videos) complete by "Mark as done"; quizzes and assignments complete themselves.
     expect((await beat(ada, course.items[1]!, { positionSeconds: 1, playedSeconds: 1 }).expect(409)).body.code).toBe("NOT_A_VIDEO");
     const done = (await as(ada).post(`/api/learn/items/${course.items[1]}/complete`).expect(200)).body as ProgressResult;
     expect(done).toMatchObject({ justCompleted: true, course: { progressPercent: 100 }, certificate: { serial: expect.stringMatching(/^LMS-/) } });
@@ -180,6 +179,13 @@ describe("learning: progress", () => {
     const c = (await as(ada).get(`/api/learn/${course.slug}`).expect(200)).body as Classroom;
     expect(c.certificate?.serial).toBe(done.certificate!.serial);
     expect(c.enrollment).toMatchObject({ progressPercent: 100, completedItems: 2 });
+
+    const quizCourse = await createCourse({ items: [{ kind: "VIDEO", durationSeconds: 120 }] });
+    const { itemId: quizId } = await addQuiz(quizCourse, 1);
+    await enroll(ada, quizCourse.id);
+    expect((await as(ada).post(`/api/learn/items/${quizId}/complete`).expect(409)).body.code).toBe("ITEM_COMPLETES_ITSELF");
+    const vDone = (await as(ada).post(`/api/learn/items/${quizCourse.items[0]}/complete`).expect(200)).body as ProgressResult;
+    expect(vDone).toMatchObject({ justCompleted: true, progress: { completed: true }, course: { progressPercent: 50, completedAt: null } });
   });
 
   test("a video with no stored duration uses the beat's duration", async () => {

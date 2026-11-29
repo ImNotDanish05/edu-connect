@@ -13,7 +13,7 @@ import { RequireAuth } from "@/components/common/require-auth";
 import { AvatarMenu } from "@/components/shell/avatar-menu";
 import type { VideoPlayerHandle } from "@/components/player/video-player";
 import { api } from "@/lib/api";
-import { neighbours } from "@/lib/classroom/curriculum";
+import { lockReasonForItem, neighbours } from "@/lib/classroom/curriculum";
 import { qk } from "@/lib/query-keys";
 import { resolveTheme, useTheme } from "@/lib/stores/theme";
 import { ClassroomProvider, learnHref, useClassroom, type ClassroomContextValue } from "./classroom-context";
@@ -149,6 +149,7 @@ function KeyboardNav() {
       const { prev, next } = neighbours(classroom, itemId);
       const to = e.key === "ArrowRight" ? next : prev;
       if (!to) return;
+      if (e.key === "ArrowRight" && lockReasonForItem(classroom, to.id) !== null) return;
       e.preventDefault();
       router.push(learnHref(slug, to.id));
     };

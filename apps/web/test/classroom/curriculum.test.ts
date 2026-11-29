@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Classroom, ClassroomItem } from "@open-lms/types";
-import { applyProgress, finishesCourse, firstItemId, itemStatusLabel, neighbours, ringPercent, startItemId } from "@/lib/classroom/curriculum";
+import { applyProgress, finishesCourse, firstItemId, itemStatusLabel, lockReasonForItem, neighbours, ringPercent, startItemId } from "@/lib/classroom/curriculum";
 
 const item = (id: string, extra: Partial<ClassroomItem> = {}): ClassroomItem => ({
   id,
@@ -68,5 +68,38 @@ describe("curriculum navigation", () => {
     expect(after.certificate?.serial).toBe("S1");
     expect(finishesCourse(before, result)).toBe(true);
     expect(finishesCourse(after, result)).toBe(false);
+  });
+
+  it("locks subsequent items sequentially for LEARNER with contextual reasons", () => {
+    const c = classroom("LEARNER");
+    expect(lockReasonForItem(c, "a")).toBeNull();
+    expect(lockReasonForItem(c, "b")).toContain("Mark as done atau Next");
+    expect(lockReasonForItem(c, "c")).toContain("Mark as done atau Next");
+
+    const afterA = applyProgress(c, "a", {
+      progress: { completed: true, completedAt: "2026-01-01T00:00:00Z", positionSeconds: 60, watchedPercent: 100 },
+      course: { progressPercent: 25, completedAt: null },
+      certificate: null,
+    });
+    expect(lockReasonForItem(afterA, "b")).toBeNull();
+    expect(lockReasonForItem(afterA, "c")).toContain("Mark as done atau Next");
+
+    const withQuiz: Classroom = {
+      ...afterA,
+      sections: [
+        {
+          id: "s1",
+          title: "One",
+          items: [item("a", { progress: { completed: true, completedAt: "2026-01-01T00:00:00Z", positionSeconds: 60, watchedPercent: 100 } }), item("q", { kind: "QUIZ", lectureKind: null }), item("d")],
+          completedCount: 1,
+        },
+      ],
+    };
+    expect(lockReasonForItem(withQuiz, "q")).toBeNull();
+    expect(lockReasonForItem(withQuiz, "d")).toContain("Lulus kuis");
+
+    expect(lockReasonForItem(classroom("STAFF"), "d")).toBeNull();
+    expect(lockReasonForItem(classroom("PREVIEW"), "b")).toContain("Daftar atau berlangganan");
+    expect(lockReasonForItem(classroom("PREVIEW"), "d")).toBeNull();
   });
 });

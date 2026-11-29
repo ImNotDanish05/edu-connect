@@ -19,6 +19,28 @@ export function canOpen(role: Classroom["role"], item: Pick<ClassroomItem, "isPr
 }
 
 /**
+ * Reason an item is locked in the classroom sidebar, or null when openable.
+ * PREVIEW opens only preview items; STAFF sees everything; LEARNER unlocks sequentially
+ * (first item, already-completed items, and the first incomplete item).
+ */
+export function lockReasonForItem(classroom: Pick<Classroom, "sections" | "role">, itemId: string): string | null {
+  if (classroom.role === "STAFF") return null;
+  const flat = flattenItems(classroom.sections);
+  const idx = flat.findIndex((f) => f.item.id === itemId);
+  if (idx < 0) return null;
+  const target = flat[idx]!.item;
+  if (classroom.role === "PREVIEW") {
+    return target.isPreview ? null : "Daftar atau berlangganan untuk membuka materi ini";
+  }
+  if (target.progress.completed) return null;
+  const blocker = flat.slice(0, idx).find((f) => !f.item.progress.completed)?.item;
+  if (!blocker) return null;
+  if (blocker.kind === "QUIZ") return "Lulus kuis sebelumnya terlebih dahulu untuk membuka";
+  if (blocker.kind === "ASSIGNMENT") return "Selesaikan tugas sebelumnya terlebih dahulu untuk membuka";
+  return "Selesaikan materi sebelumnya (klik Mark as done atau Next) untuk membuka";
+}
+
+/**
  * Previous and next openable items around `itemId`, in curriculum order across sections.
  * Unknown ids resolve to nothing on both sides.
  */

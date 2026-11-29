@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, ChevronDown, ClipboardList, FileText, ListChecks, Lock, PlayCircle, File as FileIcon } from "lucide-react";
 import type { Classroom, ClassroomItem } from "@open-lms/types";
-import { cn } from "@open-lms/ui";
+import { Tooltip, cn } from "@open-lms/ui";
 import { ProgressRing } from "@/components/course/progress-line";
 import { api } from "@/lib/api";
-import { canOpen, itemKindLabel, itemStatusLabel, patchItem, ringPercent } from "@/lib/classroom/curriculum";
+import { itemKindLabel, itemStatusLabel, lockReasonForItem, patchItem, ringPercent } from "@/lib/classroom/curriculum";
 import { formatDuration } from "@/lib/duration";
 import { qk } from "@/lib/query-keys";
 import { learnHref, useClassroom } from "./classroom-context";
@@ -87,7 +87,8 @@ export function CurriculumPanel({ onNavigate }: { onNavigate?: () => void }) {
               <ul id={`sec-${section.id}`} className="pb-2">
                 {section.items.map((item) => {
                   const active = item.id === itemId;
-                  const openable = canOpen(classroom.role, item);
+                  const lockReason = lockReasonForItem(classroom, item.id);
+                  const openable = lockReason === null;
                   const status = itemStatusLabel(item);
                   const meta = [itemKindLabel(item), item.durationSeconds > 0 ? formatDuration(item.durationSeconds) : null, status].filter(Boolean).join(" · ");
                   return (
@@ -112,13 +113,21 @@ export function CurriculumPanel({ onNavigate }: { onNavigate?: () => void }) {
                           </span>
                         </Link>
                       ) : (
-                        <div className="flex items-start gap-3 py-2.5 pl-4 pr-12 text-muted-foreground" aria-disabled>
-                          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-[13.5px] leading-snug">{item.title}</span>
-                            <span className="mt-0.5 block text-[12px]">{meta}</span>
-                          </span>
-                        </div>
+                        <Tooltip content={lockReason} side="left" delay={150}>
+                          <div
+                            tabIndex={0}
+                            aria-disabled="true"
+                            aria-label={`${item.title} — ${lockReason}`}
+                            className="flex cursor-not-allowed items-start gap-3 py-2.5 pl-4 pr-12 text-muted-foreground outline-none focus-visible:bg-muted/40"
+                            data-testid="curriculum-item-locked"
+                          >
+                            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[13.5px] leading-snug">{item.title}</span>
+                              <span className="mt-0.5 block text-[12px]">{meta}</span>
+                            </span>
+                          </div>
+                        </Tooltip>
                       )}
                       {openable && classroom.role !== "PREVIEW" ? (
                         <button
