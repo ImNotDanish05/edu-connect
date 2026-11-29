@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, ExternalLink, Plus, RotateCcw, Trash2, Users, Video, XCircle } from "lucide-react";
+import { Calendar, CheckCircle2, ExternalLink, Plus, Trash2, Users, Video, XCircle } from "lucide-react";
 import { EDUCATION_LEVEL_LABELS, type MentorAvailabilitySlot, type MentorSession, type MentorSessionStatus } from "@open-lms/types";
 import {
   Avatar,

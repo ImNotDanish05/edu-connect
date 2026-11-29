@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronDown, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { flattenPages, nextCursor } from "@open-lms/api-client";
-import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, EDUCATION_LEVELS, EDUCATION_LEVEL_LABELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel, type EducationLevel } from "@open-lms/types";
+import { CATALOG_MIN_RATINGS, COURSE_LENGTHS, COURSE_LEVELS, EDUCATION_LEVELS, EDUCATION_LEVEL_LABELS, type CatalogFacets, type CatalogMinRating, type CatalogSort, type CourseLength, type CourseLevel } from "@open-lms/types";
 import {
   Button,
   DropdownMenu,
