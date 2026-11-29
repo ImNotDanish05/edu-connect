@@ -51,8 +51,8 @@ const SEED_KITBOX_PACKAGES: (KitboxPackage & { status: KitboxStatus })[] = [
   },
   {
     id: "pkg_02_smp",
-    slug: "paket-sains-dan-matematika-smp",
-    name: "Paket Sains & Matematika SMP",
+    slug: "paket-ipa-dan-matematika-smp",
+    name: "Paket IPA & Matematika SMP",
     summary: "Paket buku rangkuman konsep Matematika-IPA SMP beserta perlengkapan geometri dan buku catatan.",
     contents: [
       "1 Buku Kumpulan Rumus & Bedah Soal Matematika / IPA SMP",
@@ -72,11 +72,11 @@ const SEED_KITBOX_PACKAGES: (KitboxPackage & { status: KitboxStatus })[] = [
   },
   {
     id: "pkg_02b_smp_soshum",
-    slug: "paket-ips-dan-soshum-smp",
-    name: "Paket IPS & Soshum SMP",
+    slug: "paket-ips-dan-literasi-smp",
+    name: "Paket IPS & Literasi SMP",
     summary: "Paket buku pendalaman IPS (Sejarah, Geografi, Ekonomi, Sosiologi) dan literasi Bahasa untuk siswa SMP.",
     contents: [
-      "1 Buku Rangkuman & Bank Soal IPS Terpadu / Soshum SMP",
+      "1 Buku Rangkuman & Bank Soal IPS Terpadu SMP",
       "1 Atlas Pelajar / Buku Referensi Bahasa & Sosial",
       "4 Buku Catatan 100 Lembar",
       "1 Tempat Pensil + Pulpen & Highlighter",
@@ -84,7 +84,7 @@ const SEED_KITBOX_PACKAGES: (KitboxPackage & { status: KitboxStatus })[] = [
     contentOptions: [
       "Fokus IPS Terpadu (Sejarah, Geografi, Ekonomi)",
       "Fokus Bahasa Indonesia / Bahasa Inggris SMP",
-      "Kombinasi IPS & Literasi Soshum SMP",
+      "Kombinasi IPS & Bahasa SMP",
     ],
     educationLevels: ["SMP"],
     stock: 8,
@@ -103,8 +103,8 @@ const SEED_KITBOX_PACKAGES: (KitboxPackage & { status: KitboxStatus })[] = [
       "1 Binder A5 + Isi Loose Leaf & Set Sticky Notes",
     ],
     contentOptions: [
-      "Varian Saintek / IPA (Matematika, Fisika, Kimia, Biologi)",
-      "Varian Soshum / IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
+      "Varian IPA (Matematika, Fisika, Kimia, Biologi)",
+      "Varian IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
       "Varian Persiapan UTBK-SNBT (TPS & Literasi Bahasa)",
       "Varian Kejuruan SMK & Bahasa",
     ],
@@ -208,7 +208,7 @@ export function createInitialSeed(): EduconnectState {
       displayName: "Bagas Wicaksono",
       avatarUrl: null,
       headline: "Mentor Kewirausahaan & Ekonomi Pelajar FEB UNDIP",
-      bio: "Fokus membimbing siswa SMA & SMK dalam memahami Ekonomi, IPS Soshum, persiapan lomba kewirausahaan pelajar, serta latihan Public Speaking bahasa Indonesia & Inggris.",
+      bio: "Fokus membimbing siswa SMA & SMK dalam memahami Ekonomi, IPS, persiapan lomba kewirausahaan pelajar, serta latihan Public Speaking bahasa Indonesia & Inggris.",
       institution: "FEB Universitas Diponegoro (UNDIP)",
       major: "S1 Manajemen",
       isUndipPartner: true,
@@ -233,7 +233,7 @@ export function createInitialSeed(): EduconnectState {
       displayName: "Nadira Kusuma",
       avatarUrl: null,
       headline: "Mahasiswi Kedokteran FK UI · Tutor Biologi & Kimia SNBT",
-      bio: "Spesialis pendampingan Biologi, Kimia, dan Penalaran Umum untuk siswa SMP dan SMA yang menargetkan rumpun Saintek / Kedokteran di PTN favorit.",
+      bio: "Spesialis pendampingan Biologi, Kimia, dan Penalaran Umum untuk siswa SMP dan SMA yang menargetkan rumpun IPA / Kedokteran di PTN favorit.",
       institution: "Fakultas Kedokteran Universitas Indonesia (UI)",
       major: "S1 Pendidikan Dokter",
       isUndipPartner: false,
@@ -625,7 +625,7 @@ export function createInitialSeed(): EduconnectState {
         name: "Kit Belajar & Persiapan SNBT SMA/SMK",
         slug: "kit-belajar-dan-snbt-sma-smk",
       },
-      selectedOption: "Varian Soshum / IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
+      selectedOption: "Varian IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
       status: "APPROVED",
       recipientName: "Nadia Putri",
       phone: "081234567890",
@@ -647,7 +647,7 @@ export function createInitialSeed(): EduconnectState {
       donorContact: "budi.santoso@example.com",
       isAnonymous: false,
       itemType: "BOOK",
-      itemDescription: "3 Buku Modul Latihan UTBK-SNBT & Pengantar Akuntansi (kondisi sangat terawat tanpa coretan)",
+      itemDescription: "3 Buku Modul Latihan UTBK-SNBT & Ekonomi IPS SMA (kondisi sangat terawat tanpa coretan)",
       quantity: 3,
       condition: "LIKE_NEW",
       deliveryMethod: "DROP_POINT",
@@ -717,7 +717,12 @@ function migrateKitboxPackages(
   const next = current.map((pkg) => {
     const seed = seedById.get(pkg.id);
     if (!seed) return pkg;
-    const needsUpgrade = !pkg.contentOptions?.length || (pkg.educationLevels as readonly string[]).includes("KULIAH");
+    const needsUpgrade =
+      !pkg.contentOptions?.length ||
+      (pkg.educationLevels as readonly string[]).includes("KULIAH") ||
+      pkg.name.includes("Soshum") ||
+      pkg.name === "Paket Sains & Matematika SMP" ||
+      pkg.contentOptions.some((o) => o.includes("Soshum") || o.includes("Saintek"));
     if (!needsUpgrade) return pkg;
     return {
       ...pkg,

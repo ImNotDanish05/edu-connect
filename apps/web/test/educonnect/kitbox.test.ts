@@ -11,7 +11,7 @@ describe("KitBox store & revision rules (Features 1.7 & 1.8)", () => {
     resetDemoData();
   });
 
-  it("seeds 4 SD-SMA/SMK packages (SD, SMP Saintek, SMP Soshum, SMA/SMK) with zero KULIAH", () => {
+  it("seeds 4 SD-SMA/SMK packages (SD, SMP IPA, SMP IPS, SMA/SMK) with zero KULIAH and zero Soshum", () => {
     const pkgs = listKitboxPackages();
     expect(pkgs).toHaveLength(4);
     expect(pkgs.map((p) => p.id)).toEqual([
@@ -23,6 +23,8 @@ describe("KitBox store & revision rules (Features 1.7 & 1.8)", () => {
 
     for (const pkg of pkgs) {
       expect(pkg.educationLevels).not.toContain("KULIAH");
+      expect(pkg.name).not.toMatch(/soshum/i);
+      expect(pkg.contentOptions?.some((o) => /soshum/i.test(o))).toBe(false);
       expect(pkg.contentOptions?.length ?? 0).toBeGreaterThanOrEqual(2);
     }
 
@@ -88,6 +90,7 @@ describe("KitBox store & revision rules (Features 1.7 & 1.8)", () => {
             name: "Paket Sains & Matematika SMP",
             summary: "Old SMP",
             contents: ["Old"],
+            contentOptions: ["Fokus Matematika & Aljabar SMP"],
             educationLevels: ["SMP"],
             stock: 4,
             imageUrl: null,
@@ -117,6 +120,7 @@ describe("KitBox store & revision rules (Features 1.7 & 1.8)", () => {
 
     expect(migrated).toHaveLength(4);
     expect(migrated.find((p) => p.id === "pkg_01_sd")?.stock).toBe(5);
+    expect(migrated.find((p) => p.id === "pkg_02_smp")?.name).toBe("Paket IPA & Matematika SMP");
     expect(migrated.find((p) => p.id === "pkg_03_sma")?.educationLevels).toEqual(["SMA"]);
     expect(migrated.some((p) => p.id === "pkg_02b_smp_soshum")).toBe(true);
     expect(freshStore.listMyKitboxRequests().some((r) => r.id === "req_legacy")).toBe(true);
