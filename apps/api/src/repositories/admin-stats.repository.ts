@@ -165,6 +165,37 @@ export class AdminStatsRepository {
       rating: row.rating_count > 0 ? Math.round((row.rating_sum / row.rating_count) * 10) / 10 : null,
     }));
   }
+
+  /** Live EduConnect metrics from PostgreSQL (mentors, sessions, opportunities, profiled learners). */
+  async educonnect(exec: Executor = db) {
+    const res = await sql<Record<string, string | number>>`
+      SELECT
+        (SELECT count(*) FROM mentor_profiles WHERE is_active = true) AS mentors_active,
+        (SELECT count(*) FROM mentor_profiles WHERE is_active = true AND is_verified = true) AS mentors_verified,
+        (SELECT count(*) FROM mentor_profiles WHERE is_active = true AND is_undip_partner = true) AS mentors_undip,
+        (SELECT count(*) FROM mentor_sessions) AS sessions_total,
+        (SELECT count(*) FROM mentor_sessions WHERE status = 'PENDING') AS sessions_pending,
+        (SELECT count(*) FROM mentor_sessions WHERE status = 'CONFIRMED') AS sessions_confirmed,
+        (SELECT count(*) FROM mentor_sessions WHERE status = 'COMPLETED') AS sessions_completed,
+        (SELECT count(*) FROM opportunities WHERE status = 'PUBLISHED' AND deadline_at > now()) AS opportunities_active,
+        (SELECT count(*) FROM opportunities) AS opportunities_total,
+        (SELECT count(*) FROM saved_opportunities) AS opportunity_bookmarks,
+        (SELECT count(*) FROM users WHERE role = 'LEARNER' AND status <> 'DEACTIVATED' AND education_level IS NOT NULL) AS profiled_learners`.execute(exec);
+    const e = res.rows[0] ?? {};
+    return {
+      mentorsActive: n(e.mentors_active),
+      mentorsVerified: n(e.mentors_verified),
+      mentorsUndip: n(e.mentors_undip),
+      sessionsTotal: n(e.sessions_total),
+      sessionsPending: n(e.sessions_pending),
+      sessionsConfirmed: n(e.sessions_confirmed),
+      sessionsCompleted: n(e.sessions_completed),
+      opportunitiesActive: n(e.opportunities_active),
+      opportunitiesTotal: n(e.opportunities_total),
+      opportunityBookmarks: n(e.opportunity_bookmarks),
+      profiledLearners: n(e.profiled_learners),
+    };
+  }
 }
 
 export const adminStatsRepo = new AdminStatsRepository();

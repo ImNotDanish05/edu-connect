@@ -65,6 +65,12 @@ describe("the overview", () => {
     expect(s.daily.find((d) => d.date === "2020-02-07")).toMatchObject({ completions: 1, enrollments: 0 });
     expect(s.daily.find((d) => d.date === "2020-02-09")).toEqual({ date: "2020-02-09", signups: 0, enrollments: 0, completions: 0, orders: 0 });
     expect(s.topCourses[0]).toMatchObject({ id: course.id, enrollments: 2, completions: 1, rating: null });
+    expect(s.educonnect).toMatchObject({
+      mentorsActive: expect.any(Number),
+      sessionsTotal: expect.any(Number),
+      opportunitiesActive: expect.any(Number),
+      profiledLearners: expect.any(Number),
+    });
   });
 
   test("days follow the analytics time zone", async () => {
@@ -113,6 +119,7 @@ describe("the overview", () => {
     await insertOrder(b, { totalMinor: 7000, paidAt: at, courseId: theirs.id });
     const s = (await as(teacher).get("/api/admin/stats?from=2020-04-01&to=2020-04-03").expect(200)).body as AdminStats;
     expect(s.mrr).toEqual([]);
+    expect(s.educonnect).toBeNull();
     expect(s.revenue).toEqual([{ currency: "USD", gross: 3000, refunded: 0, net: 3000, orders: 1 }]);
     expect(s.totals).toMatchObject({ learners: 1, newEnrollments: 1, publishedCourses: 1, newLearners: 1 });
     expect(s.topCourses.map((c) => c.id)).toEqual([mine.id]);

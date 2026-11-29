@@ -393,6 +393,20 @@ export interface AdminReport {
 
 // ─── Overview ───────────────────────────────────────────────────────────────
 
+export interface AdminEduconnectStats {
+  mentorsActive: number;
+  mentorsVerified: number;
+  mentorsUndip: number;
+  sessionsTotal: number;
+  sessionsPending: number;
+  sessionsConfirmed: number;
+  sessionsCompleted: number;
+  opportunitiesActive: number;
+  opportunitiesTotal: number;
+  opportunityBookmarks: number;
+  profiledLearners: number;
+}
+
 export interface AdminStats {
   range: { from: string; to: string; timezone: string };
   /** One entry per currency: revenue is never summed across currencies. */
@@ -413,6 +427,7 @@ export interface AdminStats {
   };
   daily: { date: string; signups: number; enrollments: number; completions: number; orders: number }[];
   topCourses: { id: string; slug: string; title: string; enrollments: number; completions: number; rating: number | null }[];
+  educonnect: AdminEduconnectStats | null;
 }
 
 // ─── Settings ───────────────────────────────────────────────────────────────

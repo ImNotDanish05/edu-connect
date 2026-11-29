@@ -19,25 +19,25 @@ import { AdminPage, AdminSection, Chart, DataTable, StatLine, useAdminSession, u
 type Preset = "7" | "30" | "90" | "custom";
 type Metric = "enrollments" | "signups" | "completions" | "orders";
 const METRICS: { value: Metric; label: string }[] = [
-  { value: "enrollments", label: "Enrollments" },
-  { value: "signups", label: "Sign-ups" },
-  { value: "completions", label: "Completions" },
-  { value: "orders", label: "Paid orders" },
+  { value: "enrollments", label: "Pendaftaran Modul" },
+  { value: "signups", label: "Pendaftaran Akun" },
+  { value: "completions", label: "Modul Selesai" },
+  { value: "orders", label: "Transaksi Lunas" },
 ];
 
 /** The range the URL asks for; a broken custom range falls back to the last 30 days. */
 export function resolveRange(preset: string, from: string, to: string, now = new Date()): { preset: Preset; from: string; to: string; error: string | null } {
   if (preset === "custom") {
     const days = rangeDays(from, to);
-    if (!days) return { preset: "custom", ...presetRange(30, now), error: "Pick a start date on or before the end date." };
-    if (days > 366) return { preset: "custom", ...presetRange(30, now), error: "A range can be at most 366 days." };
+    if (!days) return { preset: "custom", ...presetRange(30, now), error: "Pilih tanggal mulai sebelum atau sama dengan tanggal akhir." };
+    if (days > 366) return { preset: "custom", ...presetRange(30, now), error: "Rentang maksimal 366 hari." };
     return { preset: "custom", from, to, error: null };
   }
   const p: Preset = preset === "7" || preset === "90" ? preset : "30";
   return { preset: p, ...presetRange(Number(p), now), error: null };
 }
 
-const n = (v: number) => new Intl.NumberFormat().format(v);
+const n = (v: number) => new Intl.NumberFormat("id-ID").format(v);
 
 export function AdminOverview() {
   const session = useAdminSession();
@@ -61,11 +61,11 @@ export function AdminOverview() {
 
   return (
     <AdminPage
-      title="Overview"
-      description={session.isInstructor ? "How your courses are doing." : s ? `All figures in ${s.range.timezone}.` : "How the academy is doing."}
+      title="Ringkasan (Overview)"
+      description={session.isInstructor ? "Statistik performa modul yang kamu kelola." : s ? `Statistik live database · Zona waktu ${s.range.timezone}.` : "Ringkasan operasional EduConnect."}
       actions={
         <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} data-testid="overview-export">
-          <Download /> Export CSV
+          <Download /> Ekspor CSV
         </Button>
       }
       filters={<RangePicker preset={range.preset} from={range.from} to={range.to} error={range.error} onChange={(p) => url.set(p)} />}
@@ -76,11 +76,12 @@ export function AdminOverview() {
       ) : (
         <div className="space-y-10">
           <StatLine loading={!s} size="lg" items={totalsItems(s)} testId="overview-totals" />
+          <EduConnectOverviewSection stats={s} />
           <Revenue stats={s} />
-          <AdminSection title="Activity by day" id="activity">
-            <UnderlineTabs tabs={METRICS} value={metric} onChange={setMetric} label="Metric" size="sm" className="mb-4" />
+          <AdminSection title="Aktivitas Harian" id="activity">
+            <UnderlineTabs tabs={METRICS} value={metric} onChange={setMetric} label="Metrik" size="sm" className="mb-4" />
             {s ? (
-              <Chart data={s.daily} series={[{ key: metric, label: METRICS.find((m) => m.value === metric)!.label }]} type={s.daily.length > 45 ? "line" : "bar"} title={`${METRICS.find((m) => m.value === metric)!.label} per day`} testId="overview-chart" />
+              <Chart data={s.daily} series={[{ key: metric, label: METRICS.find((m) => m.value === metric)!.label }]} type={s.daily.length > 45 ? "line" : "bar"} title={`${METRICS.find((m) => m.value === metric)!.label} per hari`} testId="overview-chart" />
             ) : (
               <div className="h-[240px] animate-shimmer rounded-md bg-muted" aria-hidden />
             )}
@@ -95,45 +96,86 @@ export function AdminOverview() {
 function totalsItems(s: AdminStats | undefined): StatItem[] {
   const t = s?.totals;
   return [
-    { label: "Learners", value: t ? n(t.learners) : "", hint: t ? `${n(t.newLearners)} new` : undefined, testId: "stat-learners" },
-    { label: "Active learners", value: t ? n(t.activeLearners) : "" },
-    { label: "Enrollments", value: t ? n(t.newEnrollments) : "", hint: t ? `${n(t.enrollments)} in all` : undefined },
-    { label: "Completions", value: t ? n(t.completions) : "" },
-    { label: "Certificates", value: t ? n(t.certificates) : "" },
-    { label: "Waiting for grading", value: t ? n(t.pendingGrading) : "", href: "/admin/grading" },
-    ...(t && t.openReports > 0 ? [{ label: "Open reports", value: n(t.openReports), href: "/admin/moderation" }] : []),
+    { label: "Siswa", value: t ? n(t.learners) : "", hint: t ? `${n(t.newLearners)} baru` : undefined, testId: "stat-learners" },
+    { label: "Siswa Aktif", value: t ? n(t.activeLearners) : "" },
+    { label: "Modul Tayang", value: t ? n(t.publishedCourses) : "", href: "/admin/courses" },
+    { label: "Pendaftaran Modul", value: t ? n(t.newEnrollments) : "", hint: t ? `${n(t.enrollments)} total aktif` : undefined },
+    { label: "Modul Selesai", value: t ? n(t.completions) : "" },
+    { label: "Sertifikat", value: t ? n(t.certificates) : "" },
+    { label: "Menunggu Penilaian", value: t ? n(t.pendingGrading) : "", href: "/admin/grading" },
+    ...(t && t.openReports > 0 ? [{ label: "Laporan Terbuka", value: n(t.openReports), href: "/admin/moderation" }] : []),
   ];
+}
+
+function EduConnectOverviewSection({ stats }: { stats: AdminStats | undefined }) {
+  const e = stats?.educonnect;
+  if (!e) return null;
+  return (
+    <AdminSection title="Ekosistem EduConnect" description="Data live langsung dari database PostgreSQL saat ini." id="educonnect-live">
+      <StatLine
+        testId="overview-educonnect"
+        items={[
+          {
+            label: "Siswa Terprofil",
+            value: n(e.profiledLearners),
+            hint: `dari ${n(stats.totals.learners)} siswa (SD–SMA/SMK)`,
+            href: "/admin/learners",
+          },
+          {
+            label: "Mentor Aktif",
+            value: n(e.mentorsActive),
+            hint: `${n(e.mentorsUndip)} Mitra UNDIP · ${n(e.mentorsVerified)} terverifikasi`,
+            href: "/admin/mentors",
+          },
+          {
+            label: "Sesi Mentoring",
+            value: n(e.sessionsTotal),
+            hint: `${n(e.sessionsPending)} menunggu · ${n(e.sessionsConfirmed)} terkonfirmasi · ${n(e.sessionsCompleted)} selesai`,
+            href: "/admin/mentors",
+          },
+          {
+            label: "Peluang Aktif",
+            value: n(e.opportunitiesActive),
+            hint: `dari ${n(e.opportunitiesTotal)} total · ${n(e.opportunityBookmarks)} bookmark`,
+            href: "/admin/opportunities",
+          },
+        ]}
+      />
+    </AdminSection>
+  );
 }
 
 function Revenue({ stats }: { stats: AdminStats | undefined }) {
   if (!stats) return null;
-  if (!stats.revenue.length && !stats.mrr.length) return null;
+  const idrRevenue = stats.revenue.filter((r) => r.currency === "IDR");
+  const idrMrr = stats.mrr.filter((m) => m.currency === "IDR");
+  if (!idrRevenue.length && !idrMrr.length) return null;
   return (
-    <AdminSection title="Revenue" description="Each currency on its own: amounts in different currencies are never added together." id="revenue">
-      {stats.revenue.length ? (
+    <AdminSection title="Pendapatan & Langganan (IDR)" description="Menampilkan transaksi lunas dan langganan aktif dalam mata uang Rupiah (IDR)." id="revenue">
+      {idrRevenue.length ? (
         <StatLine
           testId="overview-revenue"
-          items={stats.revenue.map((r) => ({
-            label: `Net in ${r.currency}`,
+          items={idrRevenue.map((r) => ({
+            label: "Pendapatan Bersih (IDR)",
             value: formatMoney({ amountMinor: r.net, currency: r.currency }),
-            hint: `${formatMoney({ amountMinor: r.gross, currency: r.currency })} gross${r.refunded ? `, ${formatMoney({ amountMinor: r.refunded, currency: r.currency })} refunded` : ""} · ${n(r.orders)} ${r.orders === 1 ? "order" : "orders"}`,
+            hint: `${formatMoney({ amountMinor: r.gross, currency: r.currency })} kotor${r.refunded ? `, ${formatMoney({ amountMinor: r.refunded, currency: r.currency })} refund` : ""} · ${n(r.orders)} transaksi`,
           }))}
         />
       ) : (
-        <p className="text-[14px] text-muted-foreground">No paid orders in this range.</p>
+        <p className="text-[14px] text-muted-foreground">Belum ada transaksi IDR lunas pada rentang ini.</p>
       )}
-      {stats.mrr.length ? (
+      {idrMrr.length ? (
         <StatLine
           className="mt-6"
           testId="overview-mrr"
-          items={stats.mrr.map((m) => ({
-            label: `Monthly recurring in ${m.currency}`,
+          items={idrMrr.map((m) => ({
+            label: "Langganan Bulanan Aktif (MRR)",
             value: formatMoney({ amountMinor: m.amountMinor, currency: m.currency }),
-            hint: `${n(m.subscribers)} ${m.subscribers === 1 ? "subscriber" : "subscribers"}`,
+            hint: `${n(m.subscribers)} pelanggan aktif`,
           }))}
         />
       ) : null}
-      {stats.totals.refunds ? <p className="mt-4 text-[13px] text-muted-foreground">{n(stats.totals.refunds)} refunds in this range.</p> : null}
+      {stats.totals.refunds ? <p className="mt-4 text-[13px] text-muted-foreground">{n(stats.totals.refunds)} refund pada rentang ini.</p> : null}
     </AdminSection>
   );
 }
@@ -145,7 +187,7 @@ function TopCourses({ stats, loading }: { stats: AdminStats | undefined; loading
     () => [
       {
         key: "title",
-        header: "Course",
+        header: "Modul",
         cell: (r) => (
           <Link href={`/admin/courses/${r.id}`} className="font-medium text-foreground hover:text-link hover:underline">
             {r.title}
@@ -153,23 +195,23 @@ function TopCourses({ stats, loading }: { stats: AdminStats | undefined; loading
         ),
         sortValue: (r) => r.title,
       },
-      { key: "enrollments", header: "Enrollments", align: "right", cell: (r) => n(r.enrollments), sortValue: (r) => r.enrollments },
-      { key: "completions", header: "Completions", align: "right", cell: (r) => n(r.completions), sortValue: (r) => r.completions, hideBelow: "sm" },
-      { key: "rate", header: "Completion rate", align: "right", cell: (r) => (r.enrollments ? `${Math.round((r.completions / r.enrollments) * 100)}%` : "n/a"), sortValue: (r) => (r.enrollments ? r.completions / r.enrollments : null), hideBelow: "md" },
+      { key: "enrollments", header: "Pendaftar", align: "right", cell: (r) => n(r.enrollments), sortValue: (r) => r.enrollments },
+      { key: "completions", header: "Selesai", align: "right", cell: (r) => n(r.completions), sortValue: (r) => r.completions, hideBelow: "sm" },
+      { key: "rate", header: "Tingkat Selesai", align: "right", cell: (r) => (r.enrollments ? `${Math.round((r.completions / r.enrollments) * 100)}%` : "n/a"), sortValue: (r) => (r.enrollments ? r.completions / r.enrollments : null), hideBelow: "md" },
       { key: "rating", header: "Rating", align: "right", cell: (r) => (r.rating === null ? "n/a" : r.rating.toFixed(1)), sortValue: (r) => r.rating, hideBelow: "sm" },
     ],
     [],
   );
   return (
-    <AdminSection title="Top courses" description="By enrollments in this range." id="top-courses">
+    <AdminSection title="Modul Terpopuler" description="Berdasarkan jumlah pendaftaran modul pada rentang ini." id="top-courses">
       <DataTable
-        caption="Top courses"
+        caption="Modul terpopuler"
         rows={stats?.topCourses ?? []}
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
         skeletonRows={5}
-        empty={{ title: "No enrollments in this range" }}
+        empty={{ title: "Belum ada pendaftaran pada rentang ini" }}
         testId="overview-top-courses"
       />
     </AdminSection>
@@ -179,10 +221,10 @@ function TopCourses({ stats, loading }: { stats: AdminStats | undefined; loading
 function RangePicker({ preset, from, to, error, onChange }: { preset: Preset; from: string; to: string; error: string | null; onChange: (p: Record<string, string | null>) => void }) {
   const [draft, setDraft] = useState({ from, to });
   const tabs: { value: Preset; label: string }[] = [
-    { value: "7", label: "Last 7 days" },
-    { value: "30", label: "Last 30 days" },
-    { value: "90", label: "Last 90 days" },
-    { value: "custom", label: "Custom" },
+    { value: "7", label: "7 Hari Terakhir" },
+    { value: "30", label: "30 Hari Terakhir" },
+    { value: "90", label: "90 Hari Terakhir" },
+    { value: "custom", label: "Kustom" },
   ];
   return (
     <div className="border-b border-border">
@@ -190,7 +232,7 @@ function RangePicker({ preset, from, to, error, onChange }: { preset: Preset; fr
         <UnderlineTabs
           tabs={tabs}
           value={preset}
-          label="Date range"
+          label="Rentang tanggal"
           className="border-b-0"
           onChange={(v) => {
             if (v === "custom") {
@@ -207,13 +249,13 @@ function RangePicker({ preset, from, to, error, onChange }: { preset: Preset; fr
               onChange({ range: "custom", from: draft.from, to: draft.to });
             }}
           >
-            <label className="sr-only" htmlFor="range-from">From</label>
+            <label className="sr-only" htmlFor="range-from">Dari</label>
             <Input id="range-from" type="date" value={draft.from} max={draft.to} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))} className="h-9 w-[150px]" data-testid="range-from" />
-            <span className="text-[13px] text-muted-foreground">to</span>
-            <label className="sr-only" htmlFor="range-to">To</label>
+            <span className="text-[13px] text-muted-foreground">s/d</span>
+            <label className="sr-only" htmlFor="range-to">Sampai</label>
             <Input id="range-to" type="date" value={draft.to} min={draft.from} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))} className="h-9 w-[150px]" data-testid="range-to" />
             <Button type="submit" size="sm" variant="outline" data-testid="range-apply">
-              Apply
+              Terapkan
             </Button>
           </form>
         ) : null}

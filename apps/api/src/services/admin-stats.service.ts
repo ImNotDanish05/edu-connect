@@ -49,14 +49,15 @@ export async function stats(actor: Actor, q: { from?: string; to?: string }): Pr
   requireArea(actor, "overview");
   const range = resolveRange(q, (await getSettings()).analytics.timezone);
   const scope = await scopeOf(actor);
-  const [totals, revenue, mrr, daily, topCourses] = await Promise.all([
+  const [totals, revenue, mrr, daily, topCourses, educonnect] = await Promise.all([
     adminStatsRepo.totals(range, scope),
     adminStatsRepo.revenue(range, scope),
     scope === null ? adminStatsRepo.mrr() : Promise.resolve([]),
     adminStatsRepo.daily(range, scope),
     adminStatsRepo.topCourses(range, scope),
+    scope === null ? adminStatsRepo.educonnect() : Promise.resolve(null),
   ]);
-  return { range, revenue, mrr, totals, daily, topCourses };
+  return { range, revenue, mrr, totals, daily, topCourses, educonnect };
 }
 
 /** The daily series as CSV, streamed row by row. No personal data. */
