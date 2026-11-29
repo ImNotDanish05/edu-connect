@@ -27,6 +27,94 @@ import { upcomingSlots } from "./mentor-slots";
 
 const STORAGE_KEY = "educonnect.mock.v1";
 
+const SEED_KITBOX_PACKAGES: (KitboxPackage & { status: KitboxStatus })[] = [
+  {
+    id: "pkg_01_sd",
+    slug: "starter-kit-sd-ceria",
+    name: "Starter Kit SD Ceria",
+    summary: "Paket perlengkapan tulis lengkap dan buku bacaan / latihan berhitung / IPAS untuk siswa Sekolah Dasar.",
+    contents: [
+      "5 Buku Tulis Bergaris 58 Lembar",
+      "1 Set Alat Tulis (Pensil 2B, Penghapus, Penggaris, Rautan)",
+      "1 Set Pensil Warna 12 Warna",
+      "2 Buku Bacaan / Latihan Matematika Dasar / Buku IPAS SD",
+    ],
+    contentOptions: [
+      "Fokus Buku Bacaan & Literasi Dasar",
+      "Fokus Latihan Matematika Dasar SD",
+      "Fokus Buku IPAS (Ilmu Pengetahuan Alam & Sosial) SD",
+    ],
+    educationLevels: ["SD"],
+    stock: 14,
+    imageUrl: null,
+    status: "ACTIVE",
+  },
+  {
+    id: "pkg_02_smp",
+    slug: "paket-sains-dan-matematika-smp",
+    name: "Paket Sains & Matematika SMP",
+    summary: "Paket buku rangkuman konsep Matematika-IPA SMP beserta perlengkapan geometri dan buku catatan.",
+    contents: [
+      "1 Buku Kumpulan Rumus & Bedah Soal Matematika / IPA SMP",
+      "4 Buku Catatan 100 Lembar",
+      "1 Set Jangka & Busur Derajat Geometri",
+      "1 Tempat Pensil + Pulpen & Highlighter",
+    ],
+    contentOptions: [
+      "Fokus Matematika & Aljabar SMP",
+      "Fokus IPA Terpadu (Fisika & Biologi SMP)",
+      "Kombinasi Matematika & IPA SMP",
+    ],
+    educationLevels: ["SMP"],
+    stock: 9,
+    imageUrl: null,
+    status: "ACTIVE",
+  },
+  {
+    id: "pkg_02b_smp_soshum",
+    slug: "paket-ips-dan-soshum-smp",
+    name: "Paket IPS & Soshum SMP",
+    summary: "Paket buku pendalaman IPS (Sejarah, Geografi, Ekonomi, Sosiologi) dan literasi Bahasa untuk siswa SMP.",
+    contents: [
+      "1 Buku Rangkuman & Bank Soal IPS Terpadu / Soshum SMP",
+      "1 Atlas Pelajar / Buku Referensi Bahasa & Sosial",
+      "4 Buku Catatan 100 Lembar",
+      "1 Tempat Pensil + Pulpen & Highlighter",
+    ],
+    contentOptions: [
+      "Fokus IPS Terpadu (Sejarah, Geografi, Ekonomi)",
+      "Fokus Bahasa Indonesia / Bahasa Inggris SMP",
+      "Kombinasi IPS & Literasi Soshum SMP",
+    ],
+    educationLevels: ["SMP"],
+    stock: 8,
+    imageUrl: null,
+    status: "ACTIVE",
+  },
+  {
+    id: "pkg_03_sma",
+    slug: "kit-belajar-dan-snbt-sma-smk",
+    name: "Kit Belajar & Persiapan SNBT SMA/SMK",
+    summary: "Paket buku latihan UTBK-SNBT, pendalaman mapel SMA/SMK (IPA, IPS, Bahasa, Kejuruan), dan binder catatan.",
+    contents: [
+      "1 Buku Modul Penalaran Matematika & Literasi UTBK-SNBT",
+      "1 Buku Pendalaman Mapel SMA/SMK (IPA: Fisika-Kimia-Biologi / IPS: Ekonomi-Geografi-Sosiologi / Bahasa / Kejuruan)",
+      "1 Kalkulator Scientific / Perlengkapan Praktik & Ujian",
+      "1 Binder A5 + Isi Loose Leaf & Set Sticky Notes",
+    ],
+    contentOptions: [
+      "Varian Saintek / IPA (Matematika, Fisika, Kimia, Biologi)",
+      "Varian Soshum / IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
+      "Varian Persiapan UTBK-SNBT (TPS & Literasi Bahasa)",
+      "Varian Kejuruan SMK & Bahasa",
+    ],
+    educationLevels: ["SMA"],
+    stock: 7,
+    imageUrl: null,
+    status: "ACTIVE",
+  },
+];
+
 export interface StoredMentor extends Omit<MentorDetail, "compatibility"> {
   isActive: boolean;
   email: string;
@@ -510,65 +598,22 @@ export function createInitialSeed(): EduconnectState {
     },
   ];
 
-  const kitboxPackages: (KitboxPackage & { status: KitboxStatus })[] = [
-    {
-      id: "pkg_01_sd",
-      slug: "starter-kit-sd-ceria",
-      name: "Starter Kit SD Ceria",
-      summary: "Paket perlengkapan tulis lengkap dan buku cerita/latihan berhitung dasar untuk adik-adik Sekolah Dasar.",
-      contents: [
-        "5 Buku Tulis Bergaris 58 Lembar",
-        "1 Set Alat Tulis (Pensil 2B, Penghapus, Penggaris, Rautan)",
-        "1 Set Pensil Warna 12 Warna",
-        "2 Buku Bacaan & Latihan Matematika Dasar SD",
-      ],
-      educationLevels: ["SD"],
-      stock: 14,
-      imageUrl: null,
-      status: "ACTIVE",
-    },
-    {
-      id: "pkg_02_smp",
-      slug: "paket-sains-dan-matematika-smp",
-      name: "Paket Sains & Matematika SMP",
-      summary: "Paket buku rangkuman konsep Matematika-IPA SMP beserta perlengkapan geometri dan buku catatan.",
-      contents: [
-        "1 Buku Kumpulan Rumus & Bedah Soal Matematika-IPA SMP",
-        "4 Buku Catatan Kampus 100 Lembar",
-        "1 Set Jangka & Busur Derajat Geometri",
-        "1 Tempat Pensil + Pulpen & Highlighter",
-      ],
-      educationLevels: ["SMP"],
-      stock: 9,
-      imageUrl: null,
-      status: "ACTIVE",
-    },
-    {
-      id: "pkg_03_sma",
-      slug: "kit-persiapan-snbt-dan-akuntansi-sma",
-      name: "Kit Persiapan SNBT & Akuntansi SMA",
-      summary: "Paket buku latihan UTBK-SNBT, kalkulator ilmiah, dan binder catatan untuk siswa SMA/SMK pejuang PTN.",
-      contents: [
-        "1 Buku Modul Intensif Penalaran Matematika & Literasi SNBT",
-        "1 Buku Pengantar Akuntansi & Ekonomi SMA",
-        "1 Kalkulator Scientific Standar Ujian",
-        "1 Binder A5 + Isi Loose Leaf & Set Sticky Notes",
-      ],
-      educationLevels: ["SMA", "KULIAH"],
-      stock: 7,
-      imageUrl: null,
-      status: "ACTIVE",
-    },
-  ];
+  const kitboxPackages = SEED_KITBOX_PACKAGES.map((pkg) => ({
+    ...pkg,
+    contents: [...pkg.contents],
+    contentOptions: pkg.contentOptions ? [...pkg.contentOptions] : undefined,
+    educationLevels: [...pkg.educationLevels],
+  }));
 
   const kitboxRequests: KitboxRequest[] = [
     {
       id: "req_01_nadia",
       package: {
         id: "pkg_03_sma",
-        name: "Kit Persiapan SNBT & Akuntansi SMA",
-        slug: "kit-persiapan-snbt-dan-akuntansi-sma",
+        name: "Kit Belajar & Persiapan SNBT SMA/SMK",
+        slug: "kit-belajar-dan-snbt-sma-smk",
       },
+      selectedOption: "Varian Soshum / IPS (Ekonomi, Geografi, Sosiologi, Sejarah)",
       status: "APPROVED",
       recipientName: "Nadia Putri",
       phone: "081234567890",
@@ -576,7 +621,7 @@ export function createInitialSeed(): EduconnectState {
       institution: "SMAN 3 Semarang",
       shippingAddress: "Jl. Pemuda No. 149, Kec. Semarang Tengah",
       city: "Semarang",
-      reason: "Saya sedang mempersiapkan SNBT prodi Akuntansi FEB UNDIP dan mengikuti seleksi lomba akuntansi, namun belum memiliki modul latihan SNBT terbaru dan kalkulator scientific.",
+      reason: "Saya sedang mempersiapkan SNBT dan lomba ekonomi tingkat SMA, namun belum memiliki modul latihan SNBT terbaru dan kalkulator scientific.",
       adminNote: "Disetujui oleh Tim KitBox EduConnect. Paket siap dikirim via kurir/drop point Tembalang.",
       createdAt: daysFromNow(-4),
       updatedAt: daysFromNow(-2),
@@ -652,6 +697,44 @@ function notify() {
   for (const fn of listeners) fn();
 }
 
+function migrateKitboxPackages(
+  existing: (KitboxPackage & { status: KitboxStatus })[] | undefined,
+): (KitboxPackage & { status: KitboxStatus })[] {
+  const seedById = new Map(SEED_KITBOX_PACKAGES.map((p) => [p.id, p]));
+  const current = Array.isArray(existing) ? existing : [];
+  const next = current.map((pkg) => {
+    const seed = seedById.get(pkg.id);
+    if (!seed) return pkg;
+    const needsUpgrade = !pkg.contentOptions?.length || pkg.educationLevels.includes("KULIAH");
+    if (!needsUpgrade) return pkg;
+    return {
+      ...pkg,
+      slug: seed.slug,
+      name: seed.name,
+      summary: seed.summary,
+      contents: [...seed.contents],
+      contentOptions: seed.contentOptions ? [...seed.contentOptions] : undefined,
+      educationLevels: [...seed.educationLevels],
+    };
+  });
+
+  const existingIds = new Set(next.map((p) => p.id));
+  for (const seed of SEED_KITBOX_PACKAGES) {
+    if (!existingIds.has(seed.id)) {
+      const insertAt = seed.id === "pkg_02b_smp_soshum" ? next.findIndex((p) => p.id === "pkg_02_smp") : -1;
+      const clone = {
+        ...seed,
+        contents: [...seed.contents],
+        contentOptions: seed.contentOptions ? [...seed.contentOptions] : undefined,
+        educationLevels: [...seed.educationLevels],
+      };
+      if (insertAt >= 0) next.splice(insertAt + 1, 0, clone);
+      else next.push(clone);
+    }
+  }
+  return next;
+}
+
 export function loadState(): EduconnectState {
   if (memoryState) return memoryState;
   if (typeof window !== "undefined") {
@@ -660,6 +743,7 @@ export function loadState(): EduconnectState {
       if (raw) {
         const parsed = JSON.parse(raw) as EduconnectState;
         if (parsed && Array.isArray(parsed.mentors) && Array.isArray(parsed.opportunities)) {
+          parsed.kitboxPackages = migrateKitboxPackages(parsed.kitboxPackages);
           memoryState = parsed;
           return memoryState;
         }
@@ -1083,6 +1167,7 @@ export function listMyKitboxDonations(): KitboxDonation[] {
 
 export function submitKitboxRequest(input: {
   packageId: string;
+  selectedOption?: string | null;
   recipientName: string;
   phone: string;
   educationLevel: EducationLevel;
@@ -1095,6 +1180,9 @@ export function submitKitboxRequest(input: {
   const pkg = s.kitboxPackages.find((p) => p.id === input.packageId && p.status === "ACTIVE");
   if (!pkg) throw new Error("Paket KitBox tidak ditemukan.");
   if (pkg.stock <= 0) throw new Error("Maaf, stok paket ini sedang habis (OUT_OF_STOCK).");
+  if (pkg.contentOptions?.length && !input.selectedOption?.trim()) {
+    throw new Error("Silakan pilih salah satu opsi isi paket terlebih dahulu.");
+  }
 
   const duplicateOpen = s.kitboxRequests.some(
     (r) =>
@@ -1109,6 +1197,7 @@ export function submitKitboxRequest(input: {
   const req: KitboxRequest = {
     id: `req_${Date.now().toString(36)}`,
     package: { id: pkg.id, name: pkg.name, slug: pkg.slug },
+    selectedOption: input.selectedOption?.trim() || null,
     status: "SUBMITTED",
     recipientName: input.recipientName.trim(),
     phone: input.phone.trim(),
@@ -1418,6 +1507,7 @@ export function adminUpsertKitboxPackage(input: {
   name: string;
   summary: string;
   contents: string[];
+  contentOptions?: string[];
   educationLevels: EducationLevel[];
   stock: number;
   status: KitboxStatus;
@@ -1438,6 +1528,7 @@ export function adminUpsertKitboxPackage(input: {
             slug,
             summary: input.summary.trim(),
             contents: input.contents,
+            ...(input.contentOptions !== undefined ? { contentOptions: input.contentOptions } : {}),
             educationLevels: input.educationLevels,
             stock: Math.max(0, input.stock),
             status: input.status,
@@ -1454,6 +1545,7 @@ export function adminUpsertKitboxPackage(input: {
     name: input.name.trim(),
     summary: input.summary.trim(),
     contents: input.contents,
+    ...(input.contentOptions?.length ? { contentOptions: input.contentOptions } : {}),
     educationLevels: input.educationLevels,
     stock: Math.max(0, input.stock),
     imageUrl: null,

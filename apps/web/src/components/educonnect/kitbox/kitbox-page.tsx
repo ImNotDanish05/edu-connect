@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Gift, Heart, History, Package, Sparkles, Upload, Users } from "lucide-react";
+import { AlertCircle, CheckCircle2, Copy, Gift, Heart, History, MessageCircle, Package, Sparkles, Upload, Users } from "lucide-react";
 import {
-  EDUCATION_LEVELS,
   EDUCATION_LEVEL_LABELS,
   type DonationCondition,
   type DonationDelivery,
@@ -23,6 +22,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EmptyState,
   Field,
   Input,
   NativeSelect,
@@ -31,7 +31,7 @@ import {
   toast,
   cn,
 } from "@open-lms/ui";
-import { LevelChips } from "@/components/educonnect/common/level-chips";
+import { LevelChips, LevelFilterPills } from "@/components/educonnect/common/level-chips";
 import { Page, PageHeader } from "@/components/shell/layouts";
 import {
   useKitboxImpact,
@@ -41,6 +41,9 @@ import {
   useSubmitKitboxDonation,
   useSubmitKitboxRequest,
 } from "@/lib/educonnect/hooks";
+
+const KITBOX_LEVELS = ["SD", "SMP", "SMA"] as const satisfies readonly EducationLevel[];
+const ADMIN_EDUCONNECT_WA = "6281200000000";
 
 const ITEM_TYPE_LABELS: Record<DonationItemType, string> = {
   BOOK: "Buku Pelajaran / Modul",
@@ -55,9 +58,13 @@ export function KitboxPage() {
   const myKitbox = useMyKitbox();
   const profile = useStudentProfile();
 
+  const [levelFilter, setLevelFilter] = useState<EducationLevel | "">("");
   const [claimPkg, setClaimPkg] = useState<KitboxPackage | null>(null);
   const [donationOpen, setDonationOpen] = useState(false);
 
+  const visiblePackages = (packages.data ?? []).filter(
+    (pkg) => !levelFilter || pkg.educationLevels.includes(levelFilter),
+  );
   const myActivityCount = (myKitbox.data?.requests.length ?? 0) + (myKitbox.data?.donations.length ?? 0);
 
   return (
@@ -166,24 +173,38 @@ export function KitboxPage() {
 
         {/* Feature 1.7: KitBox Package Catalog */}
         <section aria-labelledby="catalog-title">
-          <div className="mb-5">
-            <h2 id="catalog-title" className="font-display text-[22px] font-semibold tracking-[-0.015em]">
-              Katalog Paket KitBox Tersedia
-            </h2>
-            <p className="mt-1 text-[14.5px] text-muted-foreground">
-              Pilih paket sesuai jenjang pendidikanmu dan ajukan klaim secara gratis (maksimal 1 pengajuan aktif per paket).
-            </p>
+          <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 id="catalog-title" className="font-display text-[22px] font-semibold tracking-[-0.015em]">
+                Katalog Paket KitBox Tersedia
+              </h2>
+              <p className="mt-1 text-[14.5px] text-muted-foreground">
+                Pilih paket sesuai jenjang pendidikanmu dan ajukan klaim secara gratis (maksimal 1 pengajuan aktif per paket).
+              </p>
+            </div>
+            <LevelFilterPills
+              value={levelFilter}
+              onChange={setLevelFilter}
+              levels={KITBOX_LEVELS}
+            />
           </div>
 
           {packages.isPending ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }, (_, i) => (
+            <div className="grid gap-6 sm:grid-cols-2">
+              {Array.from({ length: 4 }, (_, i) => (
                 <Skeleton key={i} className="h-80 rounded-card" />
               ))}
             </div>
+          ) : !visiblePackages.length ? (
+            <EmptyState
+              compact
+              icon={<Package />}
+              title="Belum ada paket untuk jenjang ini"
+              description="Coba pilih jenjang lain atau lihat semua jenjang."
+            />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="kitbox-package-grid">
-              {(packages.data ?? []).map((pkg) => {
+            <div className="grid gap-6 sm:grid-cols-2" data-testid="kitbox-package-grid">
+              {visiblePackages.map((pkg) => {
                 const outOfStock = pkg.stock <= 0;
                 return (
                   <article
@@ -225,6 +246,11 @@ export function KitboxPage() {
                             </li>
                           ))}
                         </ul>
+                        {pkg.contentOptions?.length ? (
+                          <p className="mt-3 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-[12.5px] text-foreground">
+                            Tersedia <span className="font-semibold">{pkg.contentOptions.length} opsi varian isi paket</span> - pilih varian yang kamu butuhkan saat ajukan klaim.
+                          </p>
+                        ) : null}
                       </div>
                     </div>
 
@@ -285,19 +311,51 @@ function ClaimRequestDialog({
   onSuccess: () => void;
 }) {
   const submitClaim = useSubmitKitboxRequest();
+  const [selectedOption, setSelectedOption] = useState("");
   const [recipientName, setRecipientName] = useState("Nadia Putri");
   const [phone, setPhone] = useState("081234567890");
-  const [educationLevel, setEducationLevel] = useState<EducationLevel>(defaultLevel);
+  const safeDefaultLevel: EducationLevel =
+    defaultLevel === "SD" || defaultLevel === "SMP" || defaultLevel === "SMA" ? defaultLevel : "SMA";
+  const [educationLevel, setEducationLevel] = useState<EducationLevel>(safeDefaultLevel);
   const [institution, setInstitution] = useState("SMAN 3 Semarang");
   const [city, setCity] = useState("Semarang");
   const [shippingAddress, setShippingAddress] = useState("");
   const [reason, setReason] = useState("");
   const [err, setErr] = useState<string | null>(null);
 
+  const options = pkg?.contentOptions ?? [];
+
+  useEffect(() => {
+    if (!pkg) return;
+    setSelectedOption("");
+    setErr(null);
+    const pkgLevel = pkg.educationLevels.find((l) => l === "SD" || l === "SMP" || l === "SMA");
+    setEducationLevel(pkgLevel ?? safeDefaultLevel);
+  }, [pkg, safeDefaultLevel]);
+
+  const adminMessage = pkg
+    ? `Halo Admin EduConnect, saya ${recipientName || "calon penerima"} ingin konfirmasi ketersediaan stok paket "${pkg.name}"${selectedOption ? ` (opsi: ${selectedOption})` : ""}.`
+    : "";
+  const adminWaHref = `https://wa.me/${ADMIN_EDUCONNECT_WA}?text=${encodeURIComponent(adminMessage)}`;
+
+  const handleCopyAdminMessage = async () => {
+    if (!adminMessage || typeof navigator === "undefined" || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(adminMessage);
+      toast.success({ title: "Pesan konfirmasi disalin", description: "Siap dikirim ke Admin EduConnect." });
+    } catch {
+      toast.error({ title: "Gagal menyalin pesan" });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pkg) return;
     setErr(null);
+    if (options.length > 0 && !selectedOption) {
+      setErr("Silakan pilih salah satu opsi isi paket terlebih dahulu.");
+      return;
+    }
     if (!/^\+?[0-9]{8,15}$/.test(phone.trim())) {
       setErr("Nomor HP/WhatsApp harus berupa 8–15 digit angka.");
       return;
@@ -313,6 +371,7 @@ function ClaimRequestDialog({
     try {
       await submitClaim.mutateAsync({
         packageId: pkg.id,
+        selectedOption: selectedOption || null,
         recipientName,
         phone,
         educationLevel,
@@ -334,14 +393,76 @@ function ClaimRequestDialog({
   return (
     <Dialog open={!!pkg} onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="md" data-testid="claim-kitbox-dialog">
-        <form onSubmit={(e) => void handleSubmit(e)}>
+        <form className="flex min-h-0 flex-1 flex-col overflow-hidden" onSubmit={(e) => void handleSubmit(e)}>
           <DialogHeader>
             <DialogTitle>Ajukan Klaim Gratis - {pkg?.name}</DialogTitle>
             <DialogDescription>
-              Isi data pengiriman dan alasan kebutuhan belajarmu. Data nomor HP & alamat bersifat rahasia (hanya dilihat oleh tim verifikasi).
+              Pilih opsi isi paket yang kamu butuhkan lalu isi data pengiriman. Data nomor HP & alamat bersifat rahasia (hanya dilihat oleh tim verifikasi).
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="space-y-4">
+            {options.length > 0 ? (
+              <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4" data-testid="claim-option-section">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <div className="space-y-1">
+                    <p className="text-[13.5px] font-semibold text-foreground">
+                      Pilih Opsi Isi Paket yang Kamu Butuhkan
+                    </p>
+                    <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                      Stok tiap varian bergantung pada donasi yang tersedia. Pastikan memilih varian yang sesuai, atau hubungi{" "}
+                      <span className="font-semibold text-foreground">Admin EduConnect</span> untuk konfirmasi ketersediaan stok.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2" role="radiogroup" aria-label="Pilih opsi isi paket">
+                  {options.map((opt, idx) => {
+                    const checked = selectedOption === opt;
+                    return (
+                      <label
+                        key={opt}
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2.5 rounded-lg border bg-card px-3 py-2 text-[13px] transition-colors",
+                          checked ? "border-primary bg-primary/10 font-medium text-foreground" : "border-border hover:bg-muted/60",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="kitbox-content-option"
+                          value={opt}
+                          checked={checked}
+                          onChange={() => setSelectedOption(opt)}
+                          data-testid={`claim-option-${idx}`}
+                          className="accent-primary"
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Button asChild type="button" variant="outline" size="sm" data-testid="contact-admin-btn">
+                    <a href={adminWaHref} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="size-3.5" />
+                      <span>Hubungi Admin EduConnect</span>
+                    </a>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void handleCopyAdminMessage()}
+                    data-testid="copy-admin-message-btn"
+                  >
+                    <Copy className="size-3.5" />
+                    <span>Salin Pesan</span>
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nama Lengkap Penerima" htmlFor="claim-name">
                 <Input
@@ -371,14 +492,14 @@ function ClaimRequestDialog({
                   value={educationLevel}
                   onChange={(e) => setEducationLevel(e.target.value as EducationLevel)}
                 >
-                  {EDUCATION_LEVELS.map((l) => (
+                  {KITBOX_LEVELS.map((l) => (
                     <option key={l} value={l}>
                       {EDUCATION_LEVEL_LABELS[l]}
                     </option>
                   ))}
                 </NativeSelect>
               </Field>
-              <Field label="Sekolah / Kampus" htmlFor="claim-inst">
+              <Field label="Sekolah" htmlFor="claim-inst">
                 <Input
                   id="claim-inst"
                   value={institution}
@@ -515,7 +636,7 @@ function DonationDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md" data-testid="donation-kitbox-dialog">
-        <form onSubmit={(e) => void handleSubmit(e)}>
+        <form className="flex min-h-0 flex-1 flex-col overflow-hidden" onSubmit={(e) => void handleSubmit(e)}>
           <DialogHeader>
             <DialogTitle>Donasikan Buku & Perlengkapan Belajar</DialogTitle>
             <DialogDescription>

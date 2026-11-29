@@ -28,15 +28,17 @@ export function LevelChips({
 export function LevelFilterPills({
   value,
   onChange,
+  levels = EDUCATION_LEVELS,
   className,
 }: {
   value: EducationLevel | "";
   onChange: (next: EducationLevel | "") => void;
+  levels?: readonly EducationLevel[];
   className?: string;
 }) {
   const options: { value: EducationLevel | ""; label: string }[] = [
     { value: "", label: "Semua Jenjang" },
-    ...EDUCATION_LEVELS.map((l) => ({ value: l, label: EDUCATION_LEVEL_LABELS[l] })),
+    ...levels.map((l) => ({ value: l, label: EDUCATION_LEVEL_LABELS[l] })),
   ];
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)} role="group" aria-label="Filter jenjang">

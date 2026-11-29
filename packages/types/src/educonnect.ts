@@ -180,6 +180,7 @@ export interface KitboxPackage {
   name: string;
   summary: string;
   contents: string[];
+  contentOptions?: string[];
   educationLevels: EducationLevel[];
   stock: number;
   imageUrl: string | null;
@@ -189,6 +190,7 @@ export interface KitboxPackage {
 export interface KitboxRequest {
   id: string;
   package: { id: string; name: string; slug?: string };
+  selectedOption?: string | null;
   status: KitboxRequestStatus;
   recipientName: string;
   phone?: string;

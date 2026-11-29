@@ -272,9 +272,10 @@ export function AdminKitboxPage() {
             <DetailSection title="Detail Penerima & Alasan">
               <FactList
                 items={[
+                  { label: "Opsi Varian", value: selectedReq.selectedOption ?? "-" },
                   { label: "Nama Penerima", value: selectedReq.recipientName },
                   { label: "WhatsApp / HP", value: selectedReq.phone ?? "-" },
-                  { label: "Sekolah / Kampus", value: selectedReq.institution ?? "-" },
+                  { label: "Sekolah", value: selectedReq.institution ?? "-" },
                   { label: "Kota", value: selectedReq.city },
                   { label: "Alamat Pengiriman", value: selectedReq.shippingAddress ?? "-" },
                   { label: "Alasan Pengajuan", value: selectedReq.reason },

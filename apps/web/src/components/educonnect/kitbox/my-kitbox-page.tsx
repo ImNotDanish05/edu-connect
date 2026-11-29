@@ -81,6 +81,11 @@ export function MyKitboxPage() {
                         <h3 className="font-display text-[17px] font-semibold">{r.package.name}</h3>
                         <StatusBadge status={r.status} />
                       </div>
+                      {r.selectedOption ? (
+                        <p className="text-[13px] text-muted-foreground">
+                          Opsi varian: <span className="font-medium text-foreground">{r.selectedOption}</span>
+                        </p>
+                      ) : null}
                       <p className="text-[13.5px] text-muted-foreground">
                         Penerima: <span className="font-medium text-foreground">{r.recipientName}</span> · Kota: {r.city}
                       </p>
