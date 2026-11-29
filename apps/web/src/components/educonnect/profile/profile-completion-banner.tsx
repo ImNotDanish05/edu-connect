@@ -4,10 +4,16 @@ import Link from "next/link";
 import { GraduationCap, Sparkles } from "lucide-react";
 import { EDUCATION_LEVEL_LABELS, INTEREST_TAG_LABELS } from "@open-lms/types";
 import { Button, cn } from "@open-lms/ui";
+import { useAuth } from "@/lib/auth";
 import { useStudentProfile } from "@/lib/educonnect/hooks";
 
 export function ProfileCompletionBanner({ className }: { className?: string }) {
+  const { status, user } = useAuth();
   const { data: profile } = useStudentProfile();
+
+  if (status !== "signed-in" || !user || user.role !== "LEARNER" || user.isMentor) {
+    return null;
+  }
 
   const isComplete = !!profile?.educationLevel && (profile?.interests?.length ?? 0) > 0;
 
