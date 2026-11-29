@@ -97,16 +97,25 @@ export function MentoringPage() {
         <div className="mb-5 flex flex-col justify-between gap-3 rounded-card border border-primary/25 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center">
           <div className="text-[13px]">
             {quotaQuery.data ? (
-              <>
-                <span className="font-semibold text-foreground">
-                  Kuota Mentoring Paket: sisa {quotaQuery.data.remainingThisMonth} / {quotaQuery.data.monthlyLimit} sesi bulan ini
-                </span>{" "}
-                <span className="text-muted-foreground">
-                  (terpakai {quotaQuery.data.usedThisMonth} sesi
-                  {quotaQuery.data.hasActivePlan ? " · Paket Aktif" : " · Mode Demo"}
-                  ).
-                </span>
-              </>
+              quotaQuery.data.hasActivePlan ? (
+                <>
+                  <span className="font-semibold text-foreground">
+                    Kuota Mentoring Paket: sisa {quotaQuery.data.remainingThisMonth} / {quotaQuery.data.monthlyLimit} sesi bulan ini
+                  </span>{" "}
+                  <span className="text-muted-foreground">
+                    (terpakai {quotaQuery.data.usedThisMonth} sesi · Paket Aktif).
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-foreground">
+                    Booking mentoring terkunci · Belum berlangganan aktif
+                  </span>{" "}
+                  <Link href="/plans" className="font-semibold text-link hover:underline">
+                    Aktifkan Paket Rp125rb/bln ({quotaQuery.data.monthlyLimit}× sesi/bln)
+                  </Link>
+                </>
+              )
             ) : (
               <span className="text-muted-foreground">Memuat status kuota mentoring bulanan...</span>
             )}

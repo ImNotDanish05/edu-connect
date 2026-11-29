@@ -2,7 +2,7 @@ import type { MentorCard, MentorDetail, MentorSession, MentorSlot, MentoringQuot
 import { beforeAll, describe, expect, test } from "vitest";
 import { newId } from "../../src/core/ids";
 import { db } from "../../src/db/kysely";
-import { anon, as, createUser, type TestUser } from "./harness";
+import { anon, as, createPlan, createUser, subscribe, type TestUser } from "./harness";
 
 describe("educonnect: 1-on-1 mentoring & UNDIP priority (1.3)", () => {
   let admin: TestUser;
@@ -96,6 +96,17 @@ describe("educonnect: 1-on-1 mentoring & UNDIP priority (1.3)", () => {
       .send({ mentorId: undipMentorId, scheduledAt: chosenSlot.startsAt, topic: "Tes diri sendiri" })
       .expect(400);
 
+    // Unsubscribed student is locked from booking (403 SUBSCRIPTION_REQUIRED)
+    await as(student)
+      .post("/api/mentoring/sessions")
+      .send({ mentorId: undipMentorId, scheduledAt: chosenSlot.startsAt, topic: "Belum berlangganan" })
+      .expect(403)
+      .expect((r) => expect(r.body.code).toBe("SUBSCRIPTION_REQUIRED"));
+
+    // Subscribe student to active plan
+    const plan = await createPlan();
+    await subscribe(student, plan.id);
+
     // Student books slot -> PENDING
     const created = (
       await as(student)
@@ -108,6 +119,7 @@ describe("educonnect: 1-on-1 mentoring & UNDIP priority (1.3)", () => {
 
     // Same slot cannot be double-booked
     const student2 = await createUser({ role: "LEARNER" });
+    await subscribe(student2, plan.id);
     await as(student2)
       .post("/api/mentoring/sessions")
       .send({ mentorId: undipMentorId, scheduledAt: chosenSlot.startsAt, topic: "Rebutan slot" })

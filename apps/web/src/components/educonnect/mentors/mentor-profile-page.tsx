@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Building2, Calendar, CheckCircle2, Clock, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowLeft, Building2, Calendar, CheckCircle2, Clock, GraduationCap, Lock, Sparkles } from "lucide-react";
 import { INTEREST_TAG_LABELS, type MentorSlot } from "@open-lms/types";
 import {
   Avatar,
@@ -133,6 +133,10 @@ export function MentorProfilePage({ username }: { username: string }) {
       setFormError(err instanceof Error ? err.message : "Gagal mengirim permintaan sesi.");
     }
   };
+
+  const quota = quotaQuery.data;
+  const needsSubscription = authStatus === "signed-in" && !!quota && !quota.hasActivePlan;
+  const quotaExhausted = authStatus === "signed-in" && !!quota && quota.hasActivePlan && quota.remainingThisMonth <= 0;
 
   return (
     <Page>
@@ -322,35 +326,72 @@ export function MentorProfilePage({ username }: { username: string }) {
             </div>
           ) : null}
 
-          {quotaQuery.data ? (
+          {quota ? (
             <div
               data-testid="mentoring-quota-pill"
-              className="rounded-lg border border-border bg-ground-2 px-3 py-2 text-[12.5px] text-muted-foreground"
+              className={cn(
+                "rounded-lg border px-3 py-2 text-[12.5px]",
+                needsSubscription || quotaExhausted
+                  ? "border-amber-500/30 bg-amber-500/10 text-foreground"
+                  : "border-border bg-ground-2 text-muted-foreground",
+              )}
             >
-              <span className="font-semibold text-foreground">
-                Kuota Paket Bulan Ini: sisa {quotaQuery.data.remainingThisMonth} / {quotaQuery.data.monthlyLimit} sesi
-              </span>
-              {!quotaQuery.data.hasActivePlan ? (
-                <p className="mt-0.5 text-[11.5px]">
-                  Belum berlangganan aktif · mode demo tetap mengizinkan pengajuan sesi.{" "}
-                  <Link href="/plans" className="font-semibold text-link hover:underline">
-                    Lihat Paket Rp125rb/bln
-                  </Link>
-                </p>
-              ) : null}
+              {needsSubscription ? (
+                <>
+                  <p className="inline-flex items-center gap-1.5 font-semibold">
+                    <Lock className="size-3.5 text-amber-600 dark:text-amber-400" aria-hidden />
+                    Booking Terkunci · Khusus Pelanggan
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                    Berlangganan Paket Belajar (Rp125.000/bln) untuk membuka kuota {quota.monthlyLimit}× sesi mentoring per bulan.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-foreground">
+                    Kuota Paket Bulan Ini: sisa {quota.remainingThisMonth} / {quota.monthlyLimit} sesi
+                  </span>
+                  {quotaExhausted ? (
+                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                      Kuota bulan ini telah terpakai penuh. Kuota baru tersedia bulan depan.
+                    </p>
+                  ) : null}
+                </>
+              )}
             </div>
           ) : null}
 
-          <Button
-            className="w-full"
-            size="lg"
-            disabled={!selectedSlot}
-            onClick={handleOpenBooking}
-            data-testid="open-booking-dialog"
-          >
-            <Sparkles className="size-4" />
-            <span>Ajukan Sesi Mentoring</span>
-          </Button>
+          {authStatus !== "signed-in" ? (
+            <Button asChild className="w-full" size="lg" data-testid="mentoring-login-cta">
+              <Link href={`/login?next=${encodeURIComponent(`/mentors/${username}`)}`}>
+                <Lock className="size-4" />
+                <span>Masuk & Berlangganan untuk Booking</span>
+              </Link>
+            </Button>
+          ) : needsSubscription ? (
+            <Button asChild className="w-full" size="lg" data-testid="mentoring-upgrade-cta">
+              <Link href="/plans">
+                <Lock className="size-4" />
+                <span>Berlangganan untuk Booking (Rp125rb/bln)</span>
+              </Link>
+            </Button>
+          ) : quotaExhausted ? (
+            <Button className="w-full" size="lg" disabled data-testid="mentoring-quota-exhausted">
+              <Lock className="size-4" />
+              <span>Kuota Bulan Ini Habis</span>
+            </Button>
+          ) : (
+            <Button
+              className="w-full"
+              size="lg"
+              disabled={!selectedSlot || quotaQuery.isPending}
+              onClick={handleOpenBooking}
+              data-testid="open-booking-dialog"
+            >
+              <Sparkles className="size-4" />
+              <span>Ajukan Sesi Mentoring</span>
+            </Button>
+          )}
           <p className="text-center text-[11.5px] text-muted-foreground">
             Mode aktif MVP: <strong>Online (Google Meet / Zoom)</strong>.
             {m.isUndipPartner ? " Sesi tatap muka area UNDIP/Semarang dikoordinasikan langsung dengan mentor." : ""}

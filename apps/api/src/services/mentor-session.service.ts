@@ -56,12 +56,26 @@ export async function requestSession(
   if (mentor.user_id === actor.id) throw badRequest("Kamu tidak dapat memesan sesi dengan dirimu sendiri", "SELF_BOOKING");
 
   const now = new Date();
-  const [availability, booked, pendingCount, student] = await Promise.all([
+  const [availability, booked, pendingCount, student, quota] = await Promise.all([
     mentorRepo.availabilityOf([mentor.id]),
     mentorRepo.bookedTimestamps(mentor.id, now),
     mentorRepo.countPendingByStudent(actor.id),
     userRepo.findById(actor.id),
+    getMentoringQuota(actor.id),
   ]);
+
+  if (!quota.hasActivePlan) {
+    throw forbidden(
+      "Berlangganan Paket Belajar EduConnect (Rp125.000/bulan) untuk mengajukan sesi mentoring 1-on-1",
+      "SUBSCRIPTION_REQUIRED",
+    );
+  }
+  if (quota.remainingThisMonth <= 0) {
+    throw conflict(
+      `Kuota sesi mentoring bulan ini (${quota.monthlyLimit}×) telah habis. Kuota akan diperbarui pada bulan berikutnya.`,
+      "MENTORING_QUOTA_EXCEEDED",
+    );
+  }
 
   if (pendingCount >= MAX_PENDING_PER_STUDENT) {
     throw conflict("Kamu memiliki terlalu banyak permintaan sesi yang masih menunggu konfirmasi (maksimal 3)", "TOO_MANY_PENDING");
